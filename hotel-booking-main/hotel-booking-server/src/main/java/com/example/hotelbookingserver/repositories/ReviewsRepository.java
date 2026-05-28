@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.hotelbookingserver.entities.Reviews;
 
-public interface ReviewsRepository extends JpaRepository<Reviews, UUID> {
+import java.util.List;
 
+public interface ReviewsRepository extends JpaRepository<Reviews, UUID> {
+    List<Reviews> findByHotelId(UUID hotelId);
 }
+

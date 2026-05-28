@@ -28,4 +28,9 @@ public class Response {
     private List<RoomTypeDTO> roomList;
     private List<BookingDTO> bookingList;
     private List<AmenityDTO> amenityList;
+    private List<ReviewsDTO> reviewList;
+    private StatsDTO stats;
+    private Boolean canReview;
+    private Object data;
 }
+

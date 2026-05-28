@@ -3,13 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { message } from 'antd';
 import { getAllUser, login } from "../../Service/UserServices";
 
-const getUsersId = async (email) => {
-    const response = await getAllUser();
-    const data = response.userList.find(item => item.email == email);
-    localStorage.setItem("userId", data.id );
-}
-
 function Login() {
+
     const navigate = useNavigate();
 
     function checkString(string) {
@@ -47,17 +42,19 @@ function Login() {
             
             if(response.statusCode === 200){
                 localStorage.setItem("accessToken", response.token);
-                getUsersId(response.email);
+                localStorage.setItem("userId", response.user.id);
                 localStorage.setItem("fullName", response.fullName);
                 localStorage.setItem("email", response.email);
                 localStorage.setItem("phone", response.phone);
                 localStorage.setItem("role", response.role);
 
+
                
 
-                if(response.role === "ADMIN" || response.role === "manager"){
+                const userRole = response.role ? response.role.toUpperCase() : "";
+                if(userRole === "ADMIN" || userRole === "MANAGER"){
                     message.success("Đăng nhập thành công");
-                    navigate("/admin");
+                    navigate("/admin/create-room");
                 }else {
                     message.success("Đăng nhập thành công");
                     navigate("/")
@@ -109,7 +106,7 @@ function Login() {
                 </Form.Item>
 
                 <Form.Item label={null}>
-                    <Button type="primary" htmlType="submit">
+                    <Button type="primary" htmlType="submit" block>
                         Đăng nhập
                     </Button>
                 </Form.Item>

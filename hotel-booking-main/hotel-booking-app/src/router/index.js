@@ -12,6 +12,8 @@ import PrivateRouters from '../components/PrivateRouters';
 import Profile from '../pages/Profile';
 import { Account } from '../pages/Account';
 import { QRcode } from '../pages/Payment/QRcode';
+import { VNPayCallback } from '../pages/Payment/VNPayCallback';
+import { BookingSuccess } from '../pages/Payment/BookingSuccess';
 
 export const router = [
     {
@@ -27,6 +29,14 @@ export const router = [
                 element: <QRcode/>
             }
         ]
+    },
+    {
+        path: "payment/vnpay-callback",
+        element: <VNPayCallback />
+    },
+    {
+        path: "payment/success",
+        element: <BookingSuccess />
     },
     {
         path: "discover",

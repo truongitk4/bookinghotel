@@ -36,13 +36,15 @@ public class User implements UserDetails {
     @NotBlank(message = "Name is required")
     private String name;
 
-    @NotBlank(message = "Phone is required")
     private String phone;
 
-    @NotBlank(message = "Password is required")
     private String password;
 
     private String role;
+
+    private String provider;
+
+    private String providerId;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

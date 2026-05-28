@@ -20,7 +20,8 @@ public interface IRoomTypeService {
 
         Response getRoomById(UUID roomId);
 
-        Response getAvailableRoomsByDataAndType(LocalDate checkInDate, LocalDate checkOutDate, String roomType);
+        Response getAvailableRoomsByDataAndType(java.time.LocalDateTime checkInDate, java.time.LocalDateTime checkOutDate, String roomType);
 
-        Response getAllAvailableRoomsByDate(LocalDate checkInDate, LocalDate checkOutDate);
+        Response getAllAvailableRoomsByDate(java.time.LocalDateTime checkInDate, java.time.LocalDateTime checkOutDate);
 }
+

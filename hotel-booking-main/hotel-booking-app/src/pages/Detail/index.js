@@ -2,12 +2,23 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getHotelByID } from "../../Service/HotelService";
 import { FaLocationDot } from "react-icons/fa6";
-import { Button, Col, DatePicker, Flex, Form, Row, Table, Tag, Tooltip } from "antd";
+import { Button, Col, DatePicker, Flex, Form, InputNumber, Row, Table, Tag, Tooltip, notification, Badge, Spin, Input, Alert, Rate } from "antd";
+import dayjs from 'dayjs';
+
 import ImageSlider from "../../components/ImageSlider";
 import './Detail.scss';
 import StarRating from "../../components/StarRating";
 import { CheckCircleOutlined } from "@ant-design/icons";
 import { TbParkingCircle } from "react-icons/tb";
+import { TiStarFullOutline, TiStarOutline } from "react-icons/ti";
+import { getFullImageUrl } from "../../utils/imageHelper";
+import MapComponent from "../../components/GoogleMap";
+import { checkRoomAvailability } from "../../Service/AvailabilityService";
+import { getReviewsByHotelId, addReview, canUserReview } from "../../Service/ReviewService";
+import { getAllHolidays } from "../../Service/HolidayService";
+import { useTranslation } from "react-i18next";
+
+
 
 function Detail() {
     const [data, setData] = useState();
@@ -16,6 +27,16 @@ function Detail() {
     const [time, setTime] = useState();
     const [selectedRoomTypeId, setSelectedRoomTypeId] = useState(null);
     const navigate = useNavigate();
+    const { t } = useTranslation();
+
+    const [bookedRooms, setBookedRooms] = useState({}); // { roomTypeId: true/false }
+    const [checkingAvailability, setCheckingAvailability] = useState(false);
+    const [reviews, setReviews] = useState([]);
+    const [holidays, setHolidays] = useState([]);
+    const [isHoliday, setIsHoliday] = useState(false);
+    const [activeHoliday, setActiveHoliday] = useState(null);
+    const [userCanReview, setUserCanReview] = useState(false);
+
 
     const availableServices = [
         'Xe đưa đón sân bay',
@@ -34,13 +55,74 @@ function Detail() {
     useEffect(() => {
         const fetchHotel = async () => {
             const response = await getHotelByID(param.id);
-            setData(response.hotelList[0]);
+            setData(response?.hotelList?.[0]);
         };
+        const fetchReviews = async () => {
+            const response = await getReviewsByHotelId(param.id);
+            setReviews(response?.reviewList || []);
+        };
+        const fetchHolidays = async () => {
+            const hols = await getAllHolidays();
+            setHolidays(hols);
+        };
+        const checkReviewStatus = async () => {
+            const uid = localStorage.getItem("userId");
+            if (uid) {
+                const res = await canUserReview(param.id, uid);
+                setUserCanReview(res.canReview || false);
+            }
+        };
+
+        // Tải dữ liệu lần đầu
         fetchHotel();
+        fetchReviews();
+        fetchHolidays();
+        checkReviewStatus();
+
+        // Polling: tự động làm mới trạng thái phòng mỗi 60 giây
+        const pollingInterval = setInterval(() => {
+            fetchHotel();
+        }, 60000);
+
+        // Dọn dẹp interval khi rời trang
+        return () => clearInterval(pollingInterval);
     }, [param]);
 
-    const handleDatePicker = (e) => {
+    const handleDatePicker = async (e) => {
         setTime(e);
+        if (!e || e.length < 2) {
+            setBookedRooms({});
+            return;
+        }
+
+        const checkIn = e[0].format("YYYY-MM-DDTHH:mm:ss");
+        const checkOut = e[1].format("YYYY-MM-DDTHH:mm:ss");
+
+        // Check if check-in date is a holiday
+        const checkInDateOnly = e[0].format("YYYY-MM-DD");
+        const foundHoliday = holidays.find(h => h.holidayDate === checkInDateOnly);
+        if (foundHoliday) {
+            setIsHoliday(true);
+            setActiveHoliday(foundHoliday);
+        } else {
+            setIsHoliday(false);
+            setActiveHoliday(null);
+        }
+
+        // Kiểm tra từng loại phòng
+        const roomTypes = data?.roomTypes || [];
+        if (roomTypes.length === 0) return;
+
+        setCheckingAvailability(true);
+        const results = {};
+        await Promise.all(
+            roomTypes.map(async (room) => {
+                const available = await checkRoomAvailability(room.id, checkIn, checkOut);
+                results[room.id] = !available; // true = đã bị đặt
+            })
+        );
+        setBookedRooms(results);
+        setCheckingAvailability(false);
     };
 
     const handleScrollToBookRoom = () => {
@@ -55,51 +137,72 @@ function Detail() {
         form.submit();
     };
 
-    const handleFormSubmit = () => {
+    const disabledDate = (current) => {
+        // Can not select days before today
+        return current && current < dayjs().startOf('day');
+    };
+
+    const handleFormSubmit = (values) => {
         if (time && selectedRoomTypeId) {
-            const [check_in_date, check_out_date] = time.map(date => date.format("YYYY-MM-DD"));
+            const [check_in_date, check_out_date] = time.map(date => date.format("YYYY-MM-DDTHH:mm:ss"));
 
             const bookingData = {
                 hotelId: param.id,
                 roomId: selectedRoomTypeId,
                 checkInDate: check_in_date,
                 checkOutDate: check_out_date,
+                numGuests: values.numGuests || 1,
             };
 
             navigate("/payment", { state: { bookingData } });
         }
     };
 
+
     const dataSource = data?.roomTypes ?? [];
 
     const columns = [
         {
-            title: 'Loại chỗ nghỉ',
+            title: t('detail.room_type'),
             dataIndex: 'name',
             key: 'name',
             render: (text) => text || "Chưa xác định",
         },
         {
-            title: 'Số lượng giường',
+            title: t('detail.beds'),
             dataIndex: 'quantityBed',
             key: 'quantityBed',
             render: (value) => value !== undefined ? value : "Chưa xác định",
         },
         {
-            title: 'Số lượng khách',
+            title: t('detail.guests'),
             dataIndex: 'quantityPeople',
             key: 'quantityPeople',
             render: (value) => value !== undefined ? value : "Chưa xác định",
         },
         {
-            title: 'Diện tích',
+            title: t('detail.area'),
             dataIndex: 'roomArea',
             key: 'roomArea',
             render: (roomArea) => roomArea !== undefined ? `${roomArea} m²` : "Chưa xác định",
         },
+        {
+            title: t('detail.status'),
+            dataIndex: 'status',
+            key: 'status',
+            render: (status, record) => {
+                const isBooked = bookedRooms[record.id];
+                const displayStatus = isBooked ? 'BOOKED' : status;
+                return (
+                    <Tag color={displayStatus === 'AVAILABLE' ? 'green' : 'red'}>
+                        {displayStatus === 'AVAILABLE' ? 'Còn trống' : 'Đã được đặt'}
+                    </Tag>
+                );
+            },
+        },
 
         {
-            title: 'Các tiện nghi',
+            title: t('detail.amenities'),
             dataIndex: 'amenities',
             key: 'amenities',
             render: (amenities) => (
@@ -117,27 +220,65 @@ function Detail() {
             ),
         },
         {
-            title: 'Giá',
+            title: t('detail.price'),
             dataIndex: 'price',
             key: 'price',
-            render: (price) => price !== undefined ? `${price.toLocaleString('vi-VN')} VND` : "Chưa xác định",
+            render: (price) => {
+                if (price === undefined) return "Chưa xác định";
+                if (isHoliday && activeHoliday) {
+                    const discount = activeHoliday.discountPercentage / 100;
+                    const discountedPrice = price * (1 - discount);
+                    return (
+                        <div>
+                            <div style={{ textDecoration: 'line-through', color: '#888', fontSize: '12px' }}>
+                                {price.toLocaleString('vi-VN')} VND
+                            </div>
+                            <div style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
+                                {discountedPrice.toLocaleString('vi-VN')} VND
+                                <Badge count={`-${activeHoliday.discountPercentage}%`} style={{ backgroundColor: '#ff4d4f', marginLeft: '5px' }} />
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#52c41a' }}>
+                                Lễ: {activeHoliday.name}
+                            </div>
+                        </div>
+                    );
+                }
+                return `${price.toLocaleString('vi-VN')} VND`;
+            },
         },
         {
-            title: 'Hành động',
+            title: t('detail.action'),
             dataIndex: 'id',
             key: 'action',
-            render: (id, record) => (
-                <Tooltip title={(!time && "Hãy chọn ngày đặt trước!") || (!localStorage.getItem("userId") && "Vui lòng đăng nhập trước!")}>
-                    <Button
-                        type="primary"
-                        disabled={!time || !localStorage.getItem("userId")}
-                        onClick={() => handleBookRoom(id)}
-                    >
-                        Đặt ngay
-                    </Button>
-                </Tooltip>
-            ),
+            render: (id, record) => {
+                const isBooked = bookedRooms[id];
+                const noDate = !time || time.length < 2;
+                const userId = localStorage.getItem("userId");
+                const noLogin = !userId;
+
+                let tooltipMsg = '';
+                if (noLogin) tooltipMsg = 'Vui lòng đăng nhập trước khi đặt phòng!';
+                else if (noDate) tooltipMsg = 'Vui lòng chọn ngày Check-in & Check-out ở phía trên!';
+                else if (isBooked) tooltipMsg = 'Rất tiếc, loại phòng này đã hết chỗ trong khoảng thời gian bạn chọn!';
+
+                return (
+                    <Tooltip title={tooltipMsg}>
+                        <span>
+                            <Button
+                                type="primary"
+                                danger={isBooked}
+                                disabled={noDate || noLogin || isBooked || checkingAvailability}
+                                onClick={() => handleBookRoom(id)}
+                                style={{ width: '100%' }}
+                            >
+                                {checkingAvailability ? <Spin size="small" /> : (isBooked ? 'Hết phòng' : 'Đặt ngay')}
+                            </Button>
+                        </span>
+                    </Tooltip>
+                );
+            },
         },
+
     ];
 
 
@@ -158,7 +299,7 @@ function Detail() {
                     <Row gutter={[20, 20]}>
                         <Col xxl={18} xl={18} lg={18} md={24} sm={24} span={24}>
                             <div className="slide">
-                                <ImageSlider images={data.images.map((item)=> (item.imageUrl))} />
+                                <ImageSlider images={(data?.images || []).map((item) => getFullImageUrl(item.imageUrl))} />
                             </div>
                         </Col>
                         <Col xxl={6} xl={6} lg={6} md={24} sm={24} span={24}>
@@ -188,16 +329,9 @@ function Detail() {
                                     )}
                                 </div>
                             </div>
-                            <iframe
-                                className="map"
-                                title="Bản đồ"
-                                src={`https://www.google.com/maps?q=${encodeURIComponent(data.address)}&output=embed`}
-                                allowFullScreen={true}
-                                referrerPolicy="no-referrer-when-downgrade"
-                                loading="lazy"
-                                width='100%'
-                                height='272px'
-                            ></iframe>
+                            <div className="map-container" style={{ marginTop: '20px' }}>
+                                <MapComponent address={data.address} />
+                            </div>
                         </Col>
                     </Row>
                     <Row gutter={[30, 20]}>
@@ -250,31 +384,152 @@ function Detail() {
                         layout="vertical"
                         form={form}
                         onFinish={handleFormSubmit}
+                        initialValues={{ numGuests: 1 }}
                     >
-                        <Form.Item
-                            name="dateRange"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: 'Hãy chọn ngày đặt phòng',
-                                },
-                            ]}
-                        >
-                            <DatePicker.RangePicker
-                                className="date-picker"
-                                onChange={handleDatePicker}
-                                format='DD-MM-YYYY'
-                            />
-                        </Form.Item>
+                        <Row gutter={20}>
+                            <Col span={12}>
+                                <Form.Item
+                                    name="dateRange"
+                                    label="Thời gian lưu trú"
+                                    rules={[
+                                        {
+                                            required: true,
+                                            message: 'Hãy chọn ngày đặt phòng',
+                                        },
+                                    ]}
+                                >
+                                    <DatePicker.RangePicker
+                                        className="date-picker"
+                                        onChange={handleDatePicker}
+                                        showTime={{ format: 'HH:mm' }}
+                                        format='DD-MM-YYYY HH:mm'
+                                        style={{ width: '100%' }}
+                                        disabledDate={disabledDate}
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item
+                                    name="numGuests"
+                                    label="Số lượng khách"
+                                    rules={[{ required: true, message: 'Nhập số khách' }]}
+                                >
+                                    <InputNumber min={1} max={10} style={{ width: '100%' }} />
+                                </Form.Item>
+                            </Col>
+                        </Row>
                         <Form.Item>
-                            <Table id="bookRoom" dataSource={dataSource} columns={columns} rowKey='id' />
+                            {dataSource.length > 0 ? (
+                                <Table id="bookRoom" dataSource={dataSource} columns={columns} rowKey='id' />
+                            ) : (
+                                <Alert
+                                    message="Thông báo"
+                                    description="Rất tiếc, hiện tại khách sạn này chưa cập nhật danh sách phòng hoặc đã hết phòng. Vui lòng quay lại sau hoặc chọn khách sạn khác!"
+                                    type="warning"
+                                    showIcon
+                                    style={{ marginTop: '20px' }}
+                                />
+                            )}
                         </Form.Item>
+
                     </Form>
-                    <h1>Đánh giá của khách</h1>
+
+                    <h1>{t('detail.reviews')}</h1>
+                    <div className="reviews-section" style={{ marginTop: '20px' }}>
+                        {localStorage.getItem("userId") ? (
+                            userCanReview ? (
+                                <div className="add-review-form" style={{ marginBottom: '30px', padding: '20px', background: '#f9f9f9', borderRadius: '8px' }}>
+                                    <h3>Gửi đánh giá của bạn</h3>
+                                    <Form
+                                        layout="vertical"
+                                        onFinish={async (values) => {
+                                            const reviewData = {
+                                                rating: values.rating,
+                                                content: values.content,
+                                                hotelId: param.id,
+                                                userId: localStorage.getItem("userId")
+                                            };
+                                            const res = await addReview(reviewData);
+                                            if (res.statusCode === 200) {
+                                                notification.success({ message: "Gửi đánh giá thành công!" });
+                                                const updatedReviews = await getReviewsByHotelId(param.id);
+                                                setReviews(updatedReviews?.reviewList || []);
+                                                setUserCanReview(false);
+                                            } else {
+                                                notification.error({ message: res.message || "Lỗi khi gửi đánh giá" });
+                                            }
+                                        }}
+                                    >
+                                        <Form.Item name="rating" label="Số sao" rules={[{ required: true, message: 'Vui lòng chọn số sao' }]}>
+                                            <Rate allowHalf />
+                                        </Form.Item>
+                                        <Form.Item name="content" label="Nội dung" rules={[{ required: true, message: 'Vui lòng nhập nội dung đánh giá' }]}>
+                                            <Input.TextArea rows={4} placeholder="Chia sẻ trải nghiệm của bạn..." />
+                                        </Form.Item>
+                                        <Button type="primary" htmlType="submit">Gửi đánh giá</Button>
+                                    </Form>
+                                </div>
+                            ) : (
+                                <Alert
+                                    message="Thông báo"
+                                    description="Chỉ những khách hàng đã từng đặt phòng và nhận phòng tại khách sạn này mới có thể để lại đánh giá."
+                                    type="info"
+                                    showIcon
+                                    style={{ marginBottom: '30px' }}
+                                />
+                            )
+                        ) : (
+                            <Alert
+                                message="Thông báo"
+                                description="Vui lòng đăng nhập để gửi đánh giá."
+                                type="warning"
+                                showIcon
+                                style={{ marginBottom: '30px' }}
+                            />
+                        )}
+
+                        <div className="reviews-list">
+                            {reviews && reviews.length > 0 ? (
+                                reviews.map((review) => (
+                                    <div key={review.id} className="review-item" style={{ marginBottom: '20px', borderBottom: '1px solid #eee', paddingBottom: '15px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <strong style={{ fontSize: '16px' }}>{review.userName || "Khách ẩn danh"}</strong>
+                                                <StarRating rate={review.rating} />
+                                            </div>
+                                            <span style={{ color: '#888', fontSize: '13px' }}>
+                                                {dayjs(review.createdAt).format("DD/MM/YYYY HH:mm")}
+                                            </span>
+                                        </div>
+                                        <p style={{ marginTop: '10px', fontSize: '15px', color: '#444' }}>{review.content}</p>
+                                    </div>
+                                ))
+                            ) : (
+                                <p style={{ fontStyle: 'italic', color: '#888' }}>Chưa có đánh giá nào cho khách sạn này.</p>
+                            )}
+                        </div>
+                    </div>
                 </>
             )}
         </>
     );
 }
+
+const StarRatingInput = ({ value, onChange }) => {
+    return (
+        <div style={{ fontSize: '24px', cursor: 'pointer', display: 'flex', gap: '5px' }}>
+            {[1, 2, 3, 4, 5].map((star) => (
+                <span key={star} onClick={() => onChange(star)}>
+                    {star <= (value || 0) ? (
+                        <TiStarFullOutline style={{ color: '#ffc107' }} />
+                    ) : (
+                        <TiStarOutline style={{ color: '#ccc' }} />
+                    )}
+                </span>
+            ))}
+        </div>
+    );
+};
+
 
 export default Detail;

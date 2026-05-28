@@ -1,14 +1,4 @@
-// Variables
-$white: #ffffff;
-$gray-100: #f3f4f6;
-$gray-500: #6b7280;
-$gray-800: #1f2937;
-$blue-500: #3b82f6;
-$green-600: #16a34a;
-$purple: #6b21a8;
-$blue: #2563eb;
-
-// Global styles for ListHotel
+// Global styles for GridHotel
 .grid-hotel {
   .ant-col {
     display: flex;
@@ -18,31 +8,34 @@ $blue: #2563eb;
   .ant-card {
     &.card-item {
       width: 100%;
-      max-width: 300px; // Giới hạn chiều rộng tối đa của card
-      background-color: $white;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      overflow: hidden; // Ngăn nội dung tràn ra ngoài card
+      max-width: 300px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-glass);
+      transition: all var(--transition);
+      overflow: hidden;
       display: flex;
-      flex-direction: column; // Sắp xếp theo chiều dọc
-      height: 100%; // Đảm bảo card chiếm toàn chiều cao của col
+      flex-direction: column;
+      height: 100%;
 
       &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-glow);
+        border-color: rgba(139, 92, 246, 0.3);
       }
 
-      // Title của Card
       .ant-card-head {
         padding: 12px 16px;
-        border-bottom: 1px solid $gray-100;
-        flex-shrink: 0; // Ngăn header bị co lại
+        border-bottom: 1px solid var(--glass-border);
+        flex-shrink: 0;
 
         .ant-card-head-title {
-          font-size: 16px;
-          font-weight: 600;
-          color: $gray-800;
+          font-size: 18px;
+          font-weight: 700;
+          color: var(--text-primary);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -50,8 +43,8 @@ $blue: #2563eb;
       }
 
       .ant-card-body {
-        padding: 16px;
-        flex-grow: 1; // Cho phép body mở rộng
+        padding: 0;
+        flex-grow: 1;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -62,13 +55,15 @@ $blue: #2563eb;
   // Ribbon (Badge)
   .ant-badge {
     .ant-ribbon {
-      font-size: 12px;
-      padding: 2px 8px;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-weight: 600;
       &.ant-ribbon-color-purple {
-        background-color: $purple;
+        background: var(--accent-gradient);
       }
       &.ant-ribbon-color-blue {
-        background-color: $blue;
+        background: var(--secondary-gradient);
       }
     }
   }
@@ -76,43 +71,58 @@ $blue: #2563eb;
   // Image
   .image {
     width: 100%;
-    height: 150px; // Chiều cao cố định để hình ảnh đồng đều
+    height: 180px;
     overflow: hidden;
-    border-radius: 6px;
-    flex-shrink: 0; // Ngăn ảnh bị co lại
+    position: relative;
+    flex-shrink: 0;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent 60%, rgba(11, 15, 25, 0.9) 100%);
+    }
 
     img {
       width: 100%;
       height: 100%;
-      object-fit: cover; // Đảm bảo hình ảnh không bị méo
-      transition: transform 0.3s ease;
-
-      &:hover {
-        transform: scale(1.05); // Hiệu ứng zoom nhẹ khi hover
-      }
+      object-fit: cover;
+      transition: transform 0.5s ease;
     }
+  }
+
+  .ant-card.card-item:hover .image img {
+    transform: scale(1.08);
   }
 
   // Content
   .content {
-    margin-top: 12px;
-    flex-grow: 1; // Cho phép content mở rộng
-    overflow: hidden; // Ngăn nội dung tràn ra ngoài
+    padding: 16px;
+    flex-grow: 1;
+    overflow: hidden;
 
     .title {
-      font-size: 16px;
-      font-weight: 600;
-      color: $gray-800;
-      margin-bottom: 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: color var(--transition);
+      
+      &:hover {
+         color: var(--accent-primary);
+      }
     }
 
     .address {
       font-size: 14px;
-      color: $gray-500;
-      margin-bottom: 4px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -121,62 +131,73 @@ $blue: #2563eb;
     }
 
     .link-map {
-      font-size: 14px;
-      color: $blue-500;
+      font-size: 13px;
+      color: var(--accent-hover);
       text-decoration: none;
-      display: block;
-      margin-bottom: 8px;
+      display: inline-block;
+      margin-bottom: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding: 4px 10px;
+      background: rgba(96, 165, 250, 0.1);
+      border-radius: 20px;
+      transition: all var(--transition);
 
       &:hover {
-        text-decoration: underline;
+        background: rgba(96, 165, 250, 0.2);
+        color: #fff;
       }
     }
 
     .description {
       font-size: 14px;
-      color: $gray-500;
-      margin-bottom: 8px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.5;
     }
 
     .cancel,
     .deposit {
-      font-size: 14px;
-      color: $green-600;
-      margin-bottom: 4px;
+      font-size: 13px;
+      color: #10b981;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      font-weight: 500;
 
       .anticon {
-        margin-right: 4px;
+        margin-right: 2px;
       }
     }
 
     .rate {
-      margin-top: 8px;
+      margin-top: 12px;
       margin-bottom: 8px;
     }
   }
 
   // Card Price
   .card-price {
-    margin-top: 12px;
-    flex-shrink: 0; // Ngăn phần giá bị co lại
+    padding: 0 16px 16px 16px;
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    margin-top: auto;
+    padding-top: 16px;
 
     .card-price__item {
-      text-align: center;
+      display: flex;
+      flex-direction: column;
 
       .desc {
         font-size: 12px;
-        color: $gray-500;
+        color: var(--text-secondary);
         margin-bottom: 4px;
         white-space: nowrap;
         overflow: hidden;
@@ -184,10 +205,10 @@ $blue: #2563eb;
       }
 
       .price {
-        font-size: 18px;
-        font-weight: 600;
-        color: $gray-800;
-        margin-bottom: 4px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #f43f5e;
+        margin-bottom: 12px;
         display: block;
         white-space: nowrap;
         overflow: hidden;
@@ -196,23 +217,28 @@ $blue: #2563eb;
 
       .ant-btn {
         width: 100%;
-        height: 40px;
-        font-size: 14px;
-        font-weight: 500;
-        border-radius: 6px;
-        background-color: $blue-500;
+        height: 44px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        background: var(--accent-gradient);
         border: none;
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        transition: all var(--transition);
 
         &:hover {
-          background-color: darken($blue-500, 10%);
+          background: var(--accent-gradient-hover);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
         }
 
         a {
-          color: $white;
+          color: #fff;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 4px;
+          gap: 8px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -223,34 +249,34 @@ $blue: #2563eb;
 }
 
 // Responsive adjustments
-@media (max-width: 767px) { // sm and below
+@media (max-width: 767px) {
   .grid-hotel {
     .ant-card {
       &.card-item {
-        max-width: 100%; // Chiếm toàn bộ chiều rộng trên mobile
-        min-height: 400px; // Đảm bảo chiều cao tối thiểu để tránh tràn
+        max-width: 100%;
+        min-height: auto;
       }
     }
 
     .image {
-      height: 200px; // Tăng chiều cao hình ảnh trên mobile
+      height: 220px;
     }
 
     .content {
       .title {
-        font-size: 18px;
+        font-size: 20px;
       }
 
       .address,
       .description {
-        font-size: 16px;
+        font-size: 15px;
       }
     }
 
     .card-price {
       .card-price__item {
         .price {
-          font-size: 20px;
+          font-size: 24px;
         }
 
         .ant-btn {

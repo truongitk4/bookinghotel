@@ -35,10 +35,10 @@ public class Booking {
     private UUID id;
 
     @NotNull(message = "check in date is required")
-    private LocalDate checkInDate;
+    private LocalDateTime checkInDate;
 
-    @Future(message = "check out date must be in the future")
-    private LocalDate checkOutDate;
+    @NotNull(message = "check out date is required")
+    private LocalDateTime checkOutDate;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
@@ -58,8 +58,24 @@ public class Booking {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "total_price")
+    private java.math.BigDecimal totalPrice;
+
+    @Column(name = "num_guests")
+    private Integer numGuests;
+
     @Column(nullable = false)
     private String status;
+
+    // New field: number of rooms booked for this booking (default 1)
+    @Column(nullable = false)
+    private Integer quantity = 1;
+
+    @Column(name = "holiday_name")
+    private String holidayName;
+
+    @Column(name = "holiday_discount_percentage")
+    private Double holidayDiscountPercentage;
 
     @PrePersist
     protected void onCreate() {

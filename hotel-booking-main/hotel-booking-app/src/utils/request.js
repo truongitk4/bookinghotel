@@ -1,6 +1,4 @@
-const baseURL = "http://localhost:8081/"
-
-const token = localStorage.getItem("accessToken");
+export const baseURL = process.env.REACT_APP_API_URL || "http://localhost:8089/"
 
 async function checkResponse(response) {
     if (!response.ok) {
@@ -26,38 +24,46 @@ async function checkResponse(response) {
     return null;
 }
 
+const getHeaders = () => {
+    const token = localStorage.getItem("accessToken");
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
+}
 
 export async function post(url, data) {
     const response = await fetch(baseURL + url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getHeaders(),
         body: JSON.stringify(data),
     });
     return checkResponse(response);
 }
 
 export async function get(url) {
-    const response = await fetch(baseURL + url
-        // , {
-        //     method: "GET",
-        //     headers: {
-        //         "Content-Type": "application/json",
-        //         Authorization: `Bearer ${token}`, // Gửi token trong header
-        //     },
-        // }
-    );
+    const response = await fetch(baseURL + url, {
+        method: "GET",
+        headers: getHeaders(),
+    });
     return checkResponse(response);
 }
 
 export async function del(url) {
-    const response = await fetch(baseURL + url, { method: 'DELETE' });
+    const response = await fetch(baseURL + url, {
+        method: 'DELETE',
+        headers: getHeaders(),
+    });
     return checkResponse(response);
 }
 
 export async function patch(url, data) {
     const response = await fetch(baseURL + url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getHeaders(),
         body: JSON.stringify(data),
     });
     return checkResponse(response);
@@ -66,8 +72,22 @@ export async function patch(url, data) {
 export async function put(url, data) {
     const response = await fetch(baseURL + url, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getHeaders(),
         body: JSON.stringify(data),
+    });
+    return checkResponse(response);
+}
+
+export async function postFormData(url, formData) {
+    const token = localStorage.getItem("accessToken");
+    const headers = {};
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    const response = await fetch(baseURL + url, {
+        method: 'POST',
+        headers: headers,
+        body: formData,
     });
     return checkResponse(response);
 }

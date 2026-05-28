@@ -1,4 +1,4 @@
-import { Button, Col, Layout, Row, Pagination } from "antd";
+import { Button, Col, Layout, Row, Pagination, Switch } from "antd";
 import { Link, Outlet, useLocation, useParams } from "react-router";
 import "./Discover.scss";
 import { Content, Footer } from "antd/es/layout/layout";
@@ -8,6 +8,10 @@ import ListHotel from "./ListHotel";
 import HotelSearch from "../../components/Search";
 import TopMenu from "../../components/TopMenu";
 import RatingFilter from "../../components/RatingFilter";
+import MapComponent from "../../components/GoogleMap";
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "../../components/LanguageSelector";
+
 
 
 function capitalizeWords(str) {
@@ -26,6 +30,7 @@ function Discover() {
   const [keywordFromURL, setKeywordFromURL] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10); // Số hotel hiển thị mỗi trang
+  const [showMap, setShowMap] = useState(false);
 
   const location = useLocation();
   const param = useParams()
@@ -46,7 +51,7 @@ function Discover() {
       try {
         const response = await getHotels();
         setHotels(response.hotelList);
-        
+
       } catch (error) {
         console.error("Lỗi khi tải danh sách khách sạn:", error);
       }
@@ -125,6 +130,8 @@ function Discover() {
     }
   }, [filteredHotels.length, pageSize, currentPage]);
 
+  const { t } = useTranslation();
+
   return (
     <Layout className="layout-home">
       <header>
@@ -134,20 +141,17 @@ function Discover() {
           </div>
           <div className="option">
             <div className="language">
-              <img
-                src="https://t-cf.bstatic.com/design-assets/assets/v3.142.0/images-flags/Vn@3x.png"
-                alt="Tiếng Việt"
-              />
+              <LanguageSelector />
             </div>
             <Row className="login/logout" gutter={20}>
               <Col span={24}>
                 {token ? (
                   <>
                     <Button className="login" onClick={handleLogout}>
-                      <Link>Đăng xuất</Link>
+                      <Link>{t('header.logout')}</Link>
                     </Button>
                     {token ? (
-                      <Link to="/profile" style={{marginLeft: "10px", color: "#fff", fontWeight: "500", }}>{capitalizeWords(localStorage.getItem("fullName"))}</Link>
+                      <Link to="/profile" style={{ marginLeft: "10px", color: "#fff", fontWeight: "500", }}>{capitalizeWords(localStorage.getItem("fullName") || "")}</Link>
                     )
                       :
                       (
@@ -158,7 +162,7 @@ function Discover() {
                 ) : (
                   <>
                     <Button className="login">
-                      <Link to={"/auth"}>Đăng nhập</Link>
+                      <Link to={"/auth"}>{t('header.login')}</Link>
                     </Button>
                   </>
                 )}
@@ -166,6 +170,7 @@ function Discover() {
             </Row>
           </div>
         </div>
+
         <div className="menu">
           <TopMenu />
         </div>
@@ -181,29 +186,41 @@ function Discover() {
           <>
             <Row gutter={20}>
               <Col span={5} className="filter">
-                <h2>Chọn lọc theo:</h2>
+                <h2>{t('discover.filter_by')}</h2>
                 <RatingFilter onFilter={handleFilter} />
               </Col>
               <Col span={19}>
                 <div>
                   {/* Hiển thị thông tin tổng quan */}
                   <div style={{
-                    marginBottom: '16px',
-                    fontSize: '14px',
-                    color: '#666',
-                    textAlign: 'right'
+                    textAlign: 'right',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
                   }}>
-                    Tìm thấy {filteredHotels.length} khách sạn
-                    {keywordFromURL && (
-                      <span> cho từ khóa "<strong>{keywordFromURL}</strong>"</span>
-                    )}
+                    <div className="view-toggle">
+                      <span style={{ marginRight: '8px' }}>{t('discover.map_mode')}:</span>
+                      <Switch checked={showMap} onChange={setShowMap} />
+                    </div>
+                    <div>
+                      {t('discover.found_start')} {filteredHotels.length} {t('discover.found_end')}
+                      {keywordFromURL && (
+                        <span> {t('discover.for_keyword')} "<strong>{keywordFromURL}</strong>"</span>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Danh sách khách sạn */}
-                  <ListHotel data={currentPageData} />
+                  {/* Danh sách khách sạn hoặc Bản đồ */}
+                  {showMap ? (
+                    <div style={{ height: '600px', marginBottom: '20px' }}>
+                      <MapComponent hotels={filteredHotels} />
+                    </div>
+                  ) : (
+                    <ListHotel data={currentPageData} />
+                  )}
 
-                  {/* Pagination */}
-                  {filteredHotels.length > 0 && (
+                   {/* Pagination */}
+                  {!showMap && filteredHotels.length > 0 && (
                     <div style={{
                       display: 'flex',
                       justifyContent: 'center',
@@ -218,20 +235,16 @@ function Discover() {
                         showSizeChanger={true}
                         showQuickJumper={true}
                         showTotal={(total, range) =>
-                          `${range[0]}-${range[1]} của ${total} khách sạn`
+                          `${range[0]}-${range[1]} ${t('discover.of')} ${total} ${t('discover.found_end')}`
                         }
                         pageSizeOptions={['5', '10', '15', '20']}
                         locale={{
-                          items_per_page: '/ trang',
-                          jump_to: 'Đến trang',
-                          jump_to_confirm: 'xác nhận',
+                          items_per_page: `/ ${t('discover.page')}`,
+                          jump_to: t('discover.jump_to'),
+                          jump_to_confirm: t('discover.confirm'),
                           page: '',
-                          prev_page: 'Trang trước',
-                          next_page: 'Trang sau',
-                          prev_5: '5 trang trước',
-                          next_5: '5 trang sau',
-                          prev_3: '3 trang trước',
-                          next_3: '3 trang sau'
+                          prev_page: t('discover.prev'),
+                          next_page: t('discover.next'),
                         }}
                       />
                     </div>
@@ -244,18 +257,17 @@ function Discover() {
                       padding: '40px',
                       color: '#999'
                     }}>
-                      <h3>Không tìm thấy khách sạn phù hợp</h3>
-                      <p>Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc</p>
+                      <h3>{t('discover.no_hotels')}</h3>
+                      <p>{t('discover.try_changing')}</p>
                     </div>
                   )}
                 </div>
               </Col>
             </Row>
+
           </>
         )}
       </Content>
-
-      <Footer className="layout-home__footer">2025 copyright @Nhom5</Footer>
     </Layout>
   );
 }

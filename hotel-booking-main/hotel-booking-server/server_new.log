@@ -1,0 +1,875 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------< com.example.hotelbookingserver:hotel-booking-server >---------
+[INFO] Building hotel-booking-server 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.4.3:run (default-cli) > test-compile @ hotel-booking-server >>>
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ hotel-booking-server ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ hotel-booking-server ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ hotel-booking-server ---
+[INFO] skip non existing resourceDirectory D:\Downloads\hotel-booking-main\hotel-booking-main\hotel-booking-server\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ hotel-booking-server ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.4.3:run (default-cli) < test-compile @ hotel-booking-server <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.4.3:run (default-cli) @ hotel-booking-server ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.3)
+
+2026-04-03T23:35:23.212+07:00  INFO 32752 --- [hotel-booking-server] [           main] c.e.h.HotelBookingServerApplication      : Starting HotelBookingServerApplication using Java 20.0.2 with PID 32752 (D:\Downloads\hotel-booking-main\hotel-booking-main\hotel-booking-server\target\classes started by PC in D:\Downloads\hotel-booking-main\hotel-booking-main\hotel-booking-server)
+2026-04-03T23:35:23.215+07:00  INFO 32752 --- [hotel-booking-server] [           main] c.e.h.HotelBookingServerApplication      : No active profile set, falling back to 1 default profile: "default"
+2026-04-03T23:35:23.763+07:00  INFO 32752 --- [hotel-booking-server] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-04-03T23:35:23.823+07:00  INFO 32752 --- [hotel-booking-server] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 53 ms. Found 7 JPA repository interfaces.
+2026-04-03T23:35:24.347+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8089 (http)
+2026-04-03T23:35:24.361+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-04-03T23:35:24.362+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.36]
+2026-04-03T23:35:24.419+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-04-03T23:35:24.420+07:00  INFO 32752 --- [hotel-booking-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1165 ms
+2026-04-03T23:35:24.563+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-04-03T23:35:24.636+07:00  INFO 32752 --- [hotel-booking-server] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.8.Final
+2026-04-03T23:35:24.673+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-04-03T23:35:24.933+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-04-03T23:35:24.962+07:00  INFO 32752 --- [hotel-booking-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-04-03T23:35:25.099+07:00  INFO 32752 --- [hotel-booking-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@74cd798f
+2026-04-03T23:35:25.101+07:00  INFO 32752 --- [hotel-booking-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-04-03T23:35:25.149+07:00  WARN 32752 --- [hotel-booking-server] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQL8Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-04-03T23:35:25.149+07:00  WARN 32752 --- [hotel-booking-server] [           main] org.hibernate.orm.deprecation            : HHH90000026: MySQL8Dialect has been deprecated; use org.hibernate.dialect.MySQLDialect instead
+2026-04-03T23:35:25.167+07:00  INFO 32752 --- [hotel-booking-server] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-04-03T23:35:26.153+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-04-03T23:35:26.264+07:00  INFO 32752 --- [hotel-booking-server] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-04-03T23:35:26.572+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-04-03T23:35:27.328+07:00  INFO 32752 --- [hotel-booking-server] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-04-03T23:35:27.329+07:00  WARN 32752 --- [hotel-booking-server] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-04-03T23:35:27.470+07:00  WARN 32752 --- [hotel-booking-server] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-04-03T23:35:28.014+07:00  INFO 32752 --- [hotel-booking-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8089 (http) with context path '/'
+2026-04-03T23:35:28.021+07:00  INFO 32752 --- [hotel-booking-server] [           main] c.e.h.HotelBookingServerApplication      : Started HotelBookingServerApplication in 5.149 seconds (process running for 5.463)
+2026-04-03T23:36:00.545+07:00  INFO 32752 --- [hotel-booking-server] [nio-8089-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-04-03T23:36:00.545+07:00  INFO 32752 --- [hotel-booking-server] [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-04-03T23:36:00.546+07:00  INFO 32752 --- [hotel-booking-server] [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+Hibernate: 
+    select
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        b1_0.hotel_id,
+        b1_0.num_guests,
+        b1_0.room_type_id,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        bookings b1_0 
+    order by
+        b1_0.id desc
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        b1_0.hotel_id,
+        b1_0.num_guests,
+        b1_0.room_type_id,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        bookings b1_0 
+    order by
+        b1_0.id desc
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?
+Hibernate: 
+    select
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        b1_0.hotel_id,
+        b1_0.num_guests,
+        b1_0.room_type_id,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        b1_0.user_id 
+    from
+        bookings b1_0 
+    order by
+        b1_0.id desc
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        users u1_0 
+    where
+        u1_0.id=?
+Hibernate: 
+    select
+        distinct h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        i1_0.hotel_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.image_url,
+        i1_0.room_type_id,
+        i1_0.updated_at,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        r1_0.hotel_id,
+        r1_0.id,
+        r1_0.content,
+        r1_0.created_at,
+        r1_0.rating,
+        r1_0.updated_at,
+        r1_0.user_id,
+        rt1_0.hotel_id,
+        rt1_0.id,
+        a1_0.room_type_id,
+        a1_0.id,
+        a1_0.created_at,
+        a1_0.name,
+        a1_0.updated_at,
+        rt1_0.name,
+        rt1_0.price,
+        rt1_0.quantity_bed,
+        rt1_0.quantity_people,
+        rt1_0.quantity_room,
+        rt1_0.room_area,
+        h1_0.thumbnail 
+    from
+        hotels h1_0 
+    left join
+        room_types rt1_0 
+            on h1_0.id=rt1_0.hotel_id 
+    left join
+        amenities a1_0 
+            on rt1_0.id=a1_0.room_type_id 
+    left join
+        images i1_0 
+            on h1_0.id=i1_0.hotel_id 
+    left join
+        reviews r1_0 
+            on h1_0.id=r1_0.hotel_id
+Hibernate: 
+    select
+        b1_0.room_type_id,
+        b1_0.id,
+        b1_0.check_in_date,
+        b1_0.check_out_date,
+        b1_0.created_at,
+        h1_0.id,
+        h1_0.address,
+        h1_0.check_in_time,
+        h1_0.check_out_time,
+        h1_0.description,
+        h1_0.link_map,
+        h1_0.name,
+        h1_0.rate,
+        h1_0.thumbnail,
+        b1_0.num_guests,
+        b1_0.status,
+        b1_0.total_price,
+        b1_0.updated_at,
+        u1_0.id,
+        u1_0.created_at,
+        u1_0.email,
+        u1_0.name,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.updated_at 
+    from
+        bookings b1_0 
+    left join
+        hotels h1_0 
+            on h1_0.id=b1_0.hotel_id 
+    left join
+        users u1_0 
+            on u1_0.id=b1_0.user_id 
+    where
+        b1_0.room_type_id=?
+Hibernate: 
+    select
+        i1_0.room_type_id,
+        i1_0.id,
+        i1_0.created_at,
+        i1_0.hotel_id,
+        i1_0.image_url,
+        i1_0.updated_at 
+    from
+        images i1_0 
+    where
+        i1_0.room_type_id=?

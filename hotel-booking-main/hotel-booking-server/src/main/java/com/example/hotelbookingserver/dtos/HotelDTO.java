@@ -15,6 +15,7 @@ public class HotelDTO {
     private UUID id;
     private String name;
     private MultipartFile thumbnail;
+    private String thumbnailUrl;
     private String address;
     private String linkMap;
     private String description;

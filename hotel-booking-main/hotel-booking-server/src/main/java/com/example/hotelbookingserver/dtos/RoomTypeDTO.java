@@ -25,10 +25,11 @@ public class RoomTypeDTO {
     private List<AmenityDTO> amenities;
     private List<BookingDTO> bookings;
     private List<String> imageFiles;
+    private String status;
 
     public RoomTypeDTO(UUID id, UUID hotelId, String name, int quantityBed, int quantityPeople, int roomArea,
             int quantityRoom, BigDecimal price, List<AmenityDTO> amenities, List<BookingDTO> bookings,
-            List<String> imageFiles) {
+            List<String> imageFiles, String status) {
         this.id = id;
         this.hotelId = hotelId;
         this.name = name;
@@ -40,6 +41,7 @@ public class RoomTypeDTO {
         this.amenities = amenities;
         this.bookings = bookings;
         this.imageFiles = imageFiles;
+        this.status = status;
     }
 
 }

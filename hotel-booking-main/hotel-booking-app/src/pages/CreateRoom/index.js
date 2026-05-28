@@ -1,10 +1,13 @@
-import { Col, Form, Row, Input, Button, InputNumber, Select, Tabs, Upload, TimePicker, message } from 'antd';
+import { Col, Form, Row, Input, Button, InputNumber, Select, Tabs, Upload, TimePicker, message, Modal } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import './CreateRoom.scss';
 import { createHotel, getHotels } from '../../Service/HotelService';
 import { createRoom } from '../../Service/RoomService';
 import { createAmenities } from '../../Service/Amenities';
+import { uploadMultipleImages } from '../../Service/ImageService';
+import MapComponent from '../../components/GoogleMap';
 import { useState, useEffect } from 'react';
+
 import dayjs from 'dayjs';
 
 const { Option } = Select;
@@ -17,9 +20,10 @@ function CreateRoom() {
   const [selectedHotel, setSelectedHotel] = useState(null);
   const [isLoadingHotel, setIsLoadingHotel] = useState(false);
   const [isLoadingRoom, setIsLoadingRoom] = useState(false);
-  const [thumbnailFile, setThumbnailFile] = useState(''); // URL cho thumbnail
+  const [thumbnailFile, setThumbnailFile] = useState(null); // URL cho thumbnail
   const [imagesUrl, setImagesUrl] = useState([]); // Mảng URL cho images
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
 
 
   const handleFileChange = (e) => {
@@ -27,11 +31,40 @@ function CreateRoom() {
   };
 
   const handleUpload = async () => {
+    if (selectedFiles.length === 0) {
+      message.warning('Vui lòng chọn ảnh trước!');
+      return;
+    }
     const formData = new FormData();
     selectedFiles.forEach((file) => {
       formData.append("files", file);
     });
+
+    try {
+      const urls = await uploadMultipleImages(formData);
+
+      if (urls && urls.length > 0) {
+        setImagesUrl(urls);
+        message.success('Tải ảnh lên thành công!');
+      } else {
+        message.error('Tải ảnh lên thất bại');
+      }
+    } catch (error) {
+      console.error(error);
+      message.error('Lỗi khi tải ảnh lên');
+    }
   };
+
+  const handleLocationSelect = (location) => {
+    formHotel.setFieldsValue({
+      address: location.address,
+      linkMap: location.url
+    });
+    setIsMapModalVisible(false);
+    message.success('Đã cập nhật địa chỉ từ bản đồ');
+  };
+
+
 
 
 
@@ -77,20 +110,22 @@ function CreateRoom() {
     'Dọn phòng hàng ngày',
   ];
 
+  const fetchHotels = async () => {
+    try {
+      const response = await getHotels();
+      const hotelList = response.hotelList || [];
+
+      setHotels(hotelList.map((item) => ({ id: item.id, name: item.name })));
+    } catch (error) {
+      console.error('Lỗi khi tải danh sách khách sạn:', error);
+      message.error('Không thể tải danh sách khách sạn');
+    }
+  };
+
   useEffect(() => {
-    const fetchHotels = async () => {
-      try {
-        const response = await getHotels();
-        const hotelList = Array.isArray(response.hotelList) ? response.hotelList : response.hotelList.data || [];
-        
-        setHotels(hotelList.map((item) => ({ id: item.id, name: item.name })));
-      } catch (error) {
-        console.error('Lỗi khi tải danh sách khách sạn:', error);
-        message.error('Không thể tải danh sách khách sạn');
-      }
-    };
     fetchHotels();
   }, []);
+
 
   const rules = [{ required: true, message: 'Vui lòng nhập thông tin này!' }];
   const urlRule = [{ type: 'url', message: 'Vui lòng nhập URL hợp lệ!' }];
@@ -113,30 +148,34 @@ function CreateRoom() {
     formData.append('checkOutTime', values.checkOutTime ? dayjs(values.checkOutTime).format('HH:mm') : '');
 
     // Thumbnail
-    if (selectedFiles.length > 0) {
-      formData.append("thumbnail", thumbnailFile); // ảnh đại diện
+    if (thumbnailFile) {
+      formData.append("thumbnail", thumbnailFile);
     }
 
     // Images (danh sách ảnh)
     selectedFiles.forEach((file) => {
-      formData.append("imageFiles", file); // backend phải có List<MultipartFile> images
+      formData.append("imageFiles", file);
     });
 
+    console.log("Submitting Hotel Data...");
+    for (let pair of formData.entries()) {
+      console.log(pair[0] + ', ' + pair[1]);
+    }
+
     try {
-      const response = await fetch('http://localhost:8081/hotels/add', {
-        method: 'POST',
-        body: formData,
-      });
+      const result = await createHotel(formData);
 
-      const result = await response.json();
-
-      if (response.ok && result.statusCode === 201) {
+      if (result.statusCode === 201 || result.statusCode === 200) {
         message.success('Thêm khách sạn thành công!');
         formHotel.resetFields();
         setSelectedFiles([]);
+        setThumbnailFile(null);
+        fetchHotels(); // Refresh the list
       } else {
         message.error(`Thêm khách sạn thất bại: ${result.message}`);
       }
+
+
     } catch (error) {
       console.error(error);
       message.error('Lỗi hệ thống khi gửi yêu cầu');
@@ -210,9 +249,9 @@ function CreateRoom() {
   };
 
   const handleThumbnailUpload = ({ file }) => {
-    console.log('Thumbnail upload:', file);
-      const thumbnailFile = file.originFileObj;
-      setThumbnailFile(thumbnailFile);
+    console.log('Thumbnail selected:', file);
+    const fileObj = file.originFileObj || file;
+    setThumbnailFile(fileObj);
   };
 
   const handleImagesUpload = ({ file, fileList }) => {
@@ -248,14 +287,15 @@ function CreateRoom() {
                 >
                   <Upload
                     name="file"
-                    action="http://localhost:8081/images/upload"
+                    beforeUpload={() => false}
                     listType="picture"
                     maxCount={1}
                     onChange={handleThumbnailUpload}
                   >
                     <Button icon={<UploadOutlined />}>Tải lên hình ảnh</Button>
                   </Upload>
-                  
+
+
                 </Form.Item>
               </Col>
               <Col span={24}>
@@ -265,8 +305,22 @@ function CreateRoom() {
               </Col>
               <Col span={24}>
                 <Form.Item label="Link bản đồ" name="linkMap" rules={[{ required: false }, ...urlRule]}>
-                  <Input placeholder="Ví dụ: https://www.google.com/maps/..." />
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <Input placeholder="Ví dụ: https://www.google.com/maps/..." id="linkMapInput" />
+                    <Button
+                      type="default"
+                      onClick={() => {
+                        const url = formHotel.getFieldValue('linkMap');
+                        if (url) window.open(url, '_blank');
+                        else message.warning('Chưa có link để mở!');
+                      }}
+                    >
+                      Mở thử
+                    </Button>
+                    <Button type="primary" onClick={() => setIsMapModalVisible(true)}>Chọn từ bản đồ</Button>
+                  </div>
                 </Form.Item>
+
               </Col>
               <Col span={24}>
                 <Form.Item label="Mô tả" name="description" rules={[{ required: false }]}>
@@ -402,6 +456,19 @@ function CreateRoom() {
           </Form>
         </TabPane>
       </Tabs>
+
+      <Modal
+        title="Chọn vị trí trên bản đồ"
+        open={isMapModalVisible}
+        onCancel={() => setIsMapModalVisible(false)}
+        footer={null}
+        width={800}
+      >
+        <p>Nhấp vào bản đồ để chọn vị trí khách sạn. Địa chỉ và link bản đồ sẽ tự động được cập nhật.</p>
+        <div style={{ height: '500px' }}>
+          <MapComponent isPicker={true} onLocationSelect={handleLocationSelect} />
+        </div>
+      </Modal>
     </>
   );
 }

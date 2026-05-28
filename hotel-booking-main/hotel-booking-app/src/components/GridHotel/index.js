@@ -1,12 +1,16 @@
-import { Badge, Button, Card, Col, Row, Pagination } from "antd";
+import { Badge, Button, Card, Col, Row, Pagination, Tag } from "antd";
 import { CheckOutlined, RightOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useMemo, useCallback } from 'react';
 import StarRating from "../../components/StarRating";
-import './GridHotel.scss'
+import { getFullImageUrl } from "../../utils/imageHelper";
+import './GridHotel.scss';
+// Additional styles for availability badge will be defined in GridHotel.scss
 
 function GridHotel(props) {
   const { data, showPagination = true, defaultPageSize = 8 } = props;
+  const navigate = useNavigate();
+
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -52,15 +56,19 @@ function GridHotel(props) {
                 <Row gutter={[20, 20]}>
                   <Col span={24}>
                     <div className="image">
-                      <img src={item?.images[0]?.imageUrl || ""} alt="ảnh khách sạn" />
+                      <img src={getFullImageUrl(item?.images?.[0]?.imageUrl || item?.thumbnailUrl)} alt="ảnh khách sạn" />
                     </div>
                   </Col>
                   <Col span={24}>
                     <div className="content">
                       <h2 className="title">{item.name}</h2>
-                      <div className="address">{item.address}</div>
-                      <a href={item.linkMap} className="link-map" target="_blank" rel="noreferrer">Xem bản đồ</a>
+                      <div className="address">
+                        <a href={item.linkMap} target="_blank" rel="noreferrer" style={{ color: 'inherit', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span style={{ color: '#006ce4' }}>{item.address}</span>
+                        </a>
+                      </div>
                       {/* <p className="description">{item.description}</p> */}
+
                       <div className="cancel">
                         {item.cancel ? (
                           <>
@@ -76,21 +84,19 @@ function GridHotel(props) {
                         ) : (<></>)}
                       </div>
                       <div className="rate"><StarRating rate={item.rate} /></div>
+                      <div className="availability"><Tag color="success">Còn trống</Tag></div>
                       {/* <div className="quantity-review">{(item.reviews).length} người đã đánh giá</div> */}
                     </div>
                   </Col>
                   <Col span={24} className="card-price">
                     <div className="card-price__item">
-                      <p className="desc">1 đêm, 2 người lớn</p>
-                      <strong className="price">
-                        {item.roomTypes && item.roomTypes.length > 0 && item.roomTypes[0]?.price
-                          ? `${item.roomTypes[0].price.toLocaleString("vi-VN")} VND`
-                          : "Thỏa thuận"}
-                      </strong>
-                      <p className="desc">Đã bao gồm thuế và phí</p>
-                      <Button type="primary">
-                        <Link to={`discover/detail/${item.id}`}>Xem chỗ trống <RightOutlined /></Link>
+                      <Button
+                        type="primary"
+                        onClick={() => navigate(`/discover/detail/${item.id}`)}
+                      >
+                        Xem chỗ trống <RightOutlined />
                       </Button>
+
                     </div>
                   </Col>
                 </Row>

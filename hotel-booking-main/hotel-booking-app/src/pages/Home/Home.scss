@@ -1,8 +1,10 @@
 .layout-welcome {
+  background-color: var(--bg-primary);
+  min-height: 100vh;
+  color: var(--text-primary);
 
   &__header {
-    background-color: #fff;
-
+    background-color: transparent;
   }
 
   .video-background {
@@ -21,7 +23,6 @@
       width: auto;
       height: 135%;
       object-fit: cover;
-
     }
 
     &::before {
@@ -31,14 +32,14 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.5);
+      background: linear-gradient(to bottom, rgba(11, 15, 25, 0.4), rgba(11, 15, 25, 0.8));
       z-index: 1;
     }
 
     .content {
       position: relative;
-      z-index: 1;
-      color: white;
+      z-index: 2;
+      color: var(--text-primary);
       padding: calc(10px + 10vw);
       padding-top: 0;
       padding-bottom: 0;
@@ -46,12 +47,27 @@
 
       .login-language {
         text-align: right;
-        margin-top: 10px;
+        margin-top: 20px;
         margin-bottom: 10px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 15px;
 
         a {
-          color: #fff;
-          font-weight: 500;
+          color: var(--text-primary);
+          font-weight: 600;
+          background: var(--glass-bg-light);
+          padding: 8px 16px;
+          border-radius: var(--radius-sm);
+          backdrop-filter: blur(10px);
+          border: 1px solid var(--glass-border);
+          transition: all var(--transition);
+
+          &:hover {
+            background: var(--glass-border);
+            transform: translateY(-2px);
+          }
         }
 
         .profile {
@@ -60,42 +76,49 @@
       }
 
       .logo {
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: 1px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
         margin-bottom: 20px;
 
         a {
-          color: rgb(255, 255, 255);
+          background: var(--accent-gradient);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
         }
       }
 
       .title {
-        font-size: 48px;
-        font-weight: 500;
+        font-size: 56px;
+        font-weight: 700;
         margin-top: 80px;
-        margin-bottom: 30px;
+        margin-bottom: 20px;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
       }
 
       .desciption {
         font-size: 24px;
-        margin-bottom: 30px;
+        margin-bottom: 40px;
+        color: var(--text-secondary);
+        font-weight: 300;
       }
 
       .button-discover {
-        border-radius: 0;
-        background-color: transparent;
-        border: 2px solid #fff;
-        height: 45px;
-        padding: 0 20px;
+        border-radius: 30px;
+        background: var(--accent-gradient);
+        border: none;
+        height: 56px;
+        padding: 0 32px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.3s ease;
-        overflow: hidden; // Đảm bảo không bị lệch khi hover
+        transition: all var(--transition);
+        box-shadow: var(--shadow-glow);
 
         &:hover {
-          background: rgba(255, 255, 255, 0.2);
+          background: var(--accent-gradient-hover);
+          transform: translateY(-2px);
+          box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
         }
 
         a {
@@ -104,23 +127,22 @@
           align-items: center;
           justify-content: center;
           text-decoration: none;
-          gap: 10px; // Duy trì khoảng cách giữa text và icon
+          gap: 12px;
 
           span {
             font-size: 18px;
+            font-weight: 600;
           }
 
           svg {
-            font-size: 18px;
-            margin-top: 2px;
-            font-weight: 400;
-            transition: transform 0.3s ease;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform var(--transition);
           }
         }
 
-        // Khi hover, chỉ di chuyển icon mà không làm thay đổi kích thước nút
         &:hover a svg {
-          transform: translateX(5px);
+          transform: translateX(8px);
         }
       }
     }
@@ -129,26 +151,102 @@
   .search {
     position: relative;
     margin-top: 35px;
-    background-color: #fff;
+    background-color: transparent;
+    z-index: 10;
     
     .hotel-search-bar{
-      border:  0;
-      box-shadow: none;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
 
-      .search-item{
+      .search-item {
         border-radius: 0;
+        background: transparent;
+        color: var(--text-primary);
+        
+        input {
+          color: var(--text-primary);
+          &::placeholder {
+            color: var(--text-secondary);
+          }
+        }
       }
     }
   }
 
   &__conten {
-    background-color: #fff;
-    padding: 20px 100px;
+    background-color: var(--bg-primary);
+    padding: 60px 10%;
 
     .title {
-      margin: 10px;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
       margin-bottom: 40px;
+      text-align: center;
+      position: relative;
+      
+      &::after {
+        content: '';
+        display: block;
+        width: 60px;
+        height: 4px;
+        background: var(--accent-gradient);
+        margin: 10px auto 0;
+        border-radius: 2px;
+      }
     }
   }
 
+  // Media queries for multi-platform support
+  @media (max-width: 768px) {
+    .video-background {
+      height: 70vh;
+      
+      .content {
+        padding: 20px;
+        text-align: center;
+
+        .login-language {
+          justify-content: center;
+          margin-bottom: 30px;
+        }
+
+        .title {
+          font-size: 32px;
+          margin-top: 40px;
+        }
+
+        .desciption {
+          font-size: 18px;
+        }
+      }
+    }
+
+    .search {
+      margin-top: -30px;
+      padding: 0 20px;
+      
+      .hotel-search-bar {
+        flex-direction: column;
+        padding: 15px;
+        
+        .search-button {
+          width: 100%;
+          margin-top: 10px;
+        }
+      }
+    }
+
+    &__conten {
+      padding: 40px 20px;
+      
+      .title {
+        font-size: 24px;
+      }
+    }
+  }
 }

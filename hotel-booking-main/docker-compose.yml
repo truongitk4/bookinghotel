@@ -1,0 +1,53 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: hotel_booking_db
+    environment:
+      MYSQL_DATABASE: booking_hotel_db
+      MYSQL_ROOT_PASSWORD: truong22022004
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ./hotel-booking-server
+      dockerfile: Dockerfile
+      args:
+        - BUILDPLATFORM=linux/amd64
+    platform: linux/amd64
+    container_name: hotel_booking_server
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/booking_hotel_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=truong22022004
+      - FILE_UPLOAD_DIR=/app/uploads
+    volumes:
+      - upload_data:/app/uploads
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./hotel-booking-app
+      dockerfile: Dockerfile
+      args:
+        - REACT_APP_API_URL=http://localhost:8089
+        - REACT_APP_WS_URL=ws://localhost:8089/ws-raw
+        - BUILDPLATFORM=linux/amd64
+    platform: linux/amd64
+    container_name: hotel_booking_app
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  upload_data:

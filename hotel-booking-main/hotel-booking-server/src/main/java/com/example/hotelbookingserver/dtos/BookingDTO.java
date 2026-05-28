@@ -21,6 +21,17 @@ public class BookingDTO {
     private UUID userId;
     private UUID roomTypeId;
     private String status;
+    private java.math.BigDecimal totalPrice;
+    private Integer numGuests;
+    // Số lượng phòng được đặt (mặc định 1)
+    private Integer quantity = 1;
+
+    // Thông tin ngày lễ áp dụng khi đặt phòng
+    private String holidayName;
+    private Double holidayDiscountPercentage;
+
+
+    private java.time.LocalDateTime createdAt;
 
     private HotelDTO hotel;
     private UserDTO user;

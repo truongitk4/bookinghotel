@@ -10,22 +10,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import com.example.hotelbookingserver.entities.Hotel;
-import com.example.hotelbookingserver.entities.Image;
-import com.example.hotelbookingserver.entities.RoomType;
-import com.example.hotelbookingserver.repositories.ImageRepository;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class CloudinaryService implements ICloudiraryService {
+public class CloudinaryService implements IStorageService {
 
     private final Cloudinary cloudinary;
-    private final ImageRepository imageRepository;
 
     @Override
-    public String uploadToCloudinary(MultipartFile file) {
+    public String uploadFile(MultipartFile file) {
         try {
             Map uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
             return uploadResult.get("secure_url").toString();
@@ -35,40 +30,9 @@ public class CloudinaryService implements ICloudiraryService {
     }
 
     @Override
-    public Image uploadHotelImage(MultipartFile file, Hotel hotel) {
-        String url = uploadToCloudinary(file);
-        Image image = new Image();
-        image.setHotel(hotel);
-        image.setImageUrl(url);
-        return imageRepository.save(image);
-    }
-
-    @Override
-    public Image uploadRoomTypeImage(MultipartFile file, RoomType roomType) {
-        String url = uploadToCloudinary(file);
-        Image image = new Image();
-        image.setRoomType(roomType);
-        image.setImageUrl(url);
-        return imageRepository.save(image);
-    }
-
-    @Override
-    public List<Image> uploadRoomTypeImages(List<MultipartFile> files, RoomType roomType) {
-        return files.stream()
-                .map(file -> uploadRoomTypeImage(file, roomType))
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<Image> uploadHotelImages(List<MultipartFile> files, Hotel hotel) {
-        return files.stream()
-                .map(file -> uploadHotelImage(file, hotel))
-                .collect(Collectors.toList());
-    }
-
     public List<String> uploadMultipleFiles(List<MultipartFile> files) {
         return files.stream()
-                .map(this::uploadToCloudinary)
+                .map(this::uploadFile)
                 .collect(Collectors.toList());
     }
 }

@@ -29,16 +29,19 @@ public class Utils {
 
     public static UserDTO mapUserEntityToUserDTO(User user) {
 
+        if (user == null) return null;
         UserDTO userDTO = new UserDTO();
         userDTO.setId(user.getId());
         userDTO.setName(user.getName());
         userDTO.setEmail(user.getEmail());
         userDTO.setPhoneNumber(user.getPhone());
         userDTO.setRole(user.getRole());
+        userDTO.setProvider(user.getProvider());
         return userDTO;
     }
 
     public static BookingDTO mapBookingEntityToBookingDTO(Booking booking) {
+        if (booking == null) return null;
         BookingDTO bookingDTO = new BookingDTO();
         bookingDTO.setId(booking.getId());
 
@@ -55,9 +58,18 @@ public class Utils {
             }
         }
 
-        bookingDTO.setCheckInDate(booking.getCheckInDate());
-        bookingDTO.setCheckOutDate(booking.getCheckOutDate());
+        if (booking.getCheckInDate() != null) {
+            bookingDTO.setCheckInDate(booking.getCheckInDate().toLocalDate());
+        }
+        if (booking.getCheckOutDate() != null) {
+            bookingDTO.setCheckOutDate(booking.getCheckOutDate().toLocalDate());
+        }
         bookingDTO.setStatus(booking.getStatus());
+        bookingDTO.setTotalPrice(booking.getTotalPrice());
+        bookingDTO.setNumGuests(booking.getNumGuests());
+        bookingDTO.setHolidayName(booking.getHolidayName());
+        bookingDTO.setHolidayDiscountPercentage(booking.getHolidayDiscountPercentage());
+
 
         return bookingDTO;
     }
@@ -73,6 +85,7 @@ public class Utils {
         roomTypeDTO.setRoomArea(roomType.getRoomArea());
         roomTypeDTO.setPrice(roomType.getPrice());
         roomTypeDTO.setQuantityRoom(roomType.getQuantityRoom());
+        roomTypeDTO.setStatus(roomType.getStatus());
 
         return roomTypeDTO;
     }
@@ -82,10 +95,20 @@ public class Utils {
         BookingDTO bookingDTO = new BookingDTO();
 
         bookingDTO.setId(booking.getId());
-        bookingDTO.setCheckInDate(booking.getCheckInDate());
-        bookingDTO.setCheckOutDate(booking.getCheckOutDate());
+        if (booking.getCheckInDate() != null) {
+            bookingDTO.setCheckInDate(booking.getCheckInDate().toLocalDate());
+        }
+        if (booking.getCheckOutDate() != null) {
+            bookingDTO.setCheckOutDate(booking.getCheckOutDate().toLocalDate());
+        }
         bookingDTO.setStatus(booking.getStatus());
-        if (mapUser) {
+        bookingDTO.setTotalPrice(booking.getTotalPrice());
+        bookingDTO.setNumGuests(booking.getNumGuests());
+        bookingDTO.setCreatedAt(booking.getCreatedAt());
+        bookingDTO.setHolidayName(booking.getHolidayName());
+        bookingDTO.setHolidayDiscountPercentage(booking.getHolidayDiscountPercentage());
+
+        if (mapUser && booking.getUser() != null) {
             bookingDTO.setUser(Utils.mapUserEntityToUserDTO(booking.getUser()));
         }
         if (booking.getRoomType() != null) {
@@ -100,7 +123,9 @@ public class Utils {
             roomDTO.setQuantityRoom(booking.getRoomType().getQuantityRoom());
             roomDTO.setPrice(booking.getRoomType().getPrice());
 
-            bookingDTO.setHotelId(room.getHotel().getId());
+            if (room.getHotel() != null) {
+                bookingDTO.setHotelId(room.getHotel().getId());
+            }
             System.out.println("Hotel ID: " + bookingDTO.getHotelId());
 
             if (room.getAmenities() != null && !room.getAmenities().isEmpty()) {
@@ -126,6 +151,7 @@ public class Utils {
         userDTO.setEmail(user.getEmail());
         userDTO.setPhoneNumber(user.getPhone());
         userDTO.setRole(user.getRole());
+        userDTO.setProvider(user.getProvider());
 
         if (user.getBookings() != null && !user.getBookings().isEmpty()) {
             userDTO.setBookings(
@@ -177,18 +203,42 @@ public class Utils {
         return roomDTO;
     }
 
+    private static String ensureFullUrl(String url) {
+        if (url == null || url.isEmpty()) return "";
+        if (url.toLowerCase().startsWith("http")) return url;
+        
+        // Convert any existing /uploads/ paths to /images/
+        if (url.startsWith("/uploads/")) return url.replace("/uploads/", "/images/");
+        if (url.startsWith("uploads/")) return "/" + url.replace("uploads/", "images/");
+        
+        // Keep as relative path if it already has /images/
+        if (url.startsWith("/images/")) return url;
+        if (url.startsWith("images/")) return "/" + url;
+        
+        // If it's just a filename
+        return "/images/" + url;
+    }
+
     public static HotelDTO mapHotelEntityToHotelDTO(Hotel hotel) {
         HotelDTO hotelDTO = new HotelDTO();
 
         // Ánh xạ danh sách ảnh khách sạn
         List<ImageDTO> images = hotel.getImages().stream()
-                .map(image -> new ImageDTO(image.getId(), image.getImageUrl()))
+                .map(image -> new ImageDTO(image.getId(), ensureFullUrl(image.getImageUrl())))
                 .collect(Collectors.toList());
+
+        String thumbnailUrl = ensureFullUrl(hotel.getThumbnail());
+        
+        // Nếu không có ảnh nào khác, dùng thumbnail làm ảnh đầu tiên trong list images
+        if (images.isEmpty() && !thumbnailUrl.isEmpty()) {
+            images.add(new ImageDTO(null, thumbnailUrl));
+        }
 
         // Ánh xạ đánh giá
         List<ReviewsDTO> reviews = hotel.getReviews().stream()
-                .map(review -> new ReviewsDTO(review.getId(), review.getRating(), review.getContent()))
+                .map(Utils::mapReviewsEntityToReviewsDTO)
                 .collect(Collectors.toList());
+
 
         // Ánh xạ danh sách RoomType
         List<RoomTypeDTO> roomTypes = hotel.getRoomTypes().stream()
@@ -211,7 +261,7 @@ public class Utils {
                     // ánh xạ url ảnh
                     List<String> imageFiles = roomType.getImages() != null
                             ? roomType.getImages().stream()
-                                    .map(Image::getImageUrl)
+                                    .map(image -> ensureFullUrl(image.getImageUrl()))
                                     .collect(Collectors.toList())
                             : null;
 
@@ -226,13 +276,15 @@ public class Utils {
                             roomType.getPrice(),
                             amenities,
                             bookings,
-                            imageFiles);
+                            imageFiles,
+                            roomType.getStatus());
                 })
                 .collect(Collectors.toList());
 
         // Thiết lập thông tin cho HotelDTO
         hotelDTO.setId(hotel.getId());
         hotelDTO.setName(hotel.getName());
+        hotelDTO.setThumbnailUrl(thumbnailUrl);
         hotelDTO.setAddress(hotel.getAddress());
         hotelDTO.setLinkMap(hotel.getLinkMap());
         hotelDTO.setDescription(hotel.getDescription());
@@ -258,7 +310,25 @@ public class Utils {
         return dto;
     }
 
+    public static ReviewsDTO mapReviewsEntityToReviewsDTO(com.example.hotelbookingserver.entities.Reviews review) {
+        ReviewsDTO dto = new ReviewsDTO();
+        dto.setId(review.getId());
+        dto.setRating(review.getRating());
+        dto.setContent(review.getContent());
+        dto.setCreatedAt(review.getCreatedAt());
+        dto.setUpdatedAt(review.getUpdatedAt());
+        if (review.getHotel() != null) {
+            dto.setHotelId(review.getHotel().getId());
+        }
+        if (review.getUser() != null) {
+            dto.setUserId(review.getUser().getId());
+            dto.setUserName(review.getUser().getName());
+        }
+        return dto;
+    }
+
     public static List<AmenityDTO> mapAmenityListEntityToDTOList(List<Amenity> amenities) {
+
         return amenities.stream()
                 .map(Utils::mapAmenityEntityToAmenityDTO)
                 .collect(Collectors.toList());

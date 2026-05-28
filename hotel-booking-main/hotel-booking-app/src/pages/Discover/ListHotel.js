@@ -2,7 +2,7 @@ import { Badge, Button, Card, Col, Row } from "antd";
 import { CheckOutlined, RightOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom';
 import StarRating from "../../components/StarRating";
-
+import { getFullImageUrl } from "../../utils/imageHelper";
 
 function ListHotel(props) {
   const { data } = props;
@@ -20,15 +20,19 @@ function ListHotel(props) {
                 <Row gutter={[20, 20]}>
                   <Col xxl={9} xl={9} lg={9} md={9} sm={24} span={24}>
                     <div className="image">
-                      <img src={item?.images[0]?.imageUrl || ""} alt="ảnh khách sạn"></img>
+                      <img src={getFullImageUrl(item?.images?.[0]?.imageUrl)} alt="ảnh khách sạn"></img>
                     </div>
                   </Col>
                   <Col xxl={11} xl={11} lg={11} md={11} sm={24} span={24}>
                     <div className="content">
                       <h2 className="title">{item.name}</h2>
-                      <div className="address">{item.address}</div>
-                      <a href={item.linkMap} className="link-map" target="_blank" rel="noreferrer">Xem bản đồ</a>
+                      <div className="address">
+                        <a href={item.linkMap} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+                          <span style={{ color: '#006ce4' }}>{item.address}</span>
+                        </a>
+                      </div>
                       <p className="description">{item.description}</p>
+
                       <div className="cancel">{item.cancel ? (
                         <>
                           <CheckOutlined /> Miễn phí hủy

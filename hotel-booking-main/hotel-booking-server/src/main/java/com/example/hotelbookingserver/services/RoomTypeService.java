@@ -1,8 +1,6 @@
 package com.example.hotelbookingserver.services;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,6 +8,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.hotelbookingserver.dtos.AmenityDTO;
 import com.example.hotelbookingserver.dtos.Response;
@@ -40,6 +39,7 @@ public class RoomTypeService implements IRoomTypeService {
     private ImageRepository imageRepository;
 
     @Override
+    @Transactional
     public Response addNewRoom(RoomTypeDTO dto) {
         Response response = new Response();
 
@@ -74,12 +74,14 @@ public class RoomTypeService implements IRoomTypeService {
             }
 
             if (dto.getImageFiles() != null && !dto.getImageFiles().isEmpty()) {
+                java.util.List<Image> imagesList = new java.util.ArrayList<>();
                 for (String url : dto.getImageFiles()) {
                     Image image = new Image();
                     image.setRoomType(savedRoomType);
                     image.setImageUrl(url);
-                    imageRepository.save(image);
+                    imagesList.add(imageRepository.save(image));
                 }
+                savedRoomType.setImages(imagesList);
             }
 
             RoomTypeDTO responseDTO = Utils.mapRoomEntityToRoomDTO(savedRoomType);
@@ -119,6 +121,7 @@ public class RoomTypeService implements IRoomTypeService {
     }
 
     @Override
+    @Transactional
     public Response deleteRoom(UUID roomId) {
         Response response = new Response();
 
@@ -160,9 +163,9 @@ public class RoomTypeService implements IRoomTypeService {
     }
 
     @Override
-    public Response getAvailableRoomsByDataAndType(LocalDate checkInDate, LocalDate checkOutDate, String roomType) {
+    public Response getAvailableRoomsByDataAndType(java.time.LocalDateTime checkInDate,
+            java.time.LocalDateTime checkOutDate, String roomType) {
         Response response = new Response();
-
         try {
             List<RoomType> availableRooms = roomTypeRepository.findAvailableRoomsByDatesAndTypes(checkInDate,
                     checkOutDate, roomType);
@@ -179,7 +182,8 @@ public class RoomTypeService implements IRoomTypeService {
     }
 
     @Override
-    public Response getAllAvailableRoomsByDate(LocalDate checkInDate, LocalDate checkOutDate) {
+    public Response getAllAvailableRoomsByDate(java.time.LocalDateTime checkInDate,
+            java.time.LocalDateTime checkOutDate) {
         Response response = new Response();
 
         try {
@@ -200,6 +204,7 @@ public class RoomTypeService implements IRoomTypeService {
     }
 
     @Override
+    @Transactional
     public Response updateRoom(RoomTypeDTO dto, UUID roomId) {
         Response response = new Response();
 
@@ -207,23 +212,41 @@ public class RoomTypeService implements IRoomTypeService {
             RoomType room = roomTypeRepository.findById(roomId)
                     .orElseThrow(() -> new OurException("Room Not Found"));
 
-            // Cập nhật các trường cơ bản
+            // Cập nhật các trường cơ bản với kiểm tra null/giá trị hợp lệ
             if (dto.getName() != null)
                 room.setName(dto.getName());
-            room.setQuantityBed(dto.getQuantityBed());
-            room.setQuantityPeople(dto.getQuantityPeople());
-            room.setRoomArea(dto.getRoomArea());
-            room.setPrice(dto.getPrice());
-            room.setQuantityRoom(dto.getQuantityRoom());
+            if (dto.getQuantityBed() > 0)
+                room.setQuantityBed(dto.getQuantityBed());
+            if (dto.getQuantityPeople() > 0)
+                room.setQuantityPeople(dto.getQuantityPeople());
+            if (dto.getRoomArea() > 0)
+                room.setRoomArea(dto.getRoomArea());
+            if (dto.getPrice() != null && dto.getPrice().signum() > 0)
+                room.setPrice(dto.getPrice());
+            if (dto.getQuantityRoom() >= 0)
+                room.setQuantityRoom(dto.getQuantityRoom());
 
             RoomType updatedRoom = roomTypeRepository.save(room);
 
             if (dto.getImageFiles() != null && !dto.getImageFiles().isEmpty()) {
+                // Xóa danh sách ảnh cũ trước khi thêm ảnh mới
+                imageRepository.deleteByRoomTypeId(roomId);
                 for (String url : dto.getImageFiles()) {
                     Image image = new Image();
                     image.setRoomType(updatedRoom);
                     image.setImageUrl(url);
                     imageRepository.save(image);
+                }
+            }
+
+            if (dto.getAmenities() != null) {
+                // Xóa danh sách tiện nghi cũ trước khi thêm mới
+                amenityRepository.deleteByRoomTypeId(roomId);
+                for (AmenityDTO amenityDTO : dto.getAmenities()) {
+                    Amenity amenity = new Amenity();
+                    amenity.setName(amenityDTO.getName());
+                    amenity.setRoomType(updatedRoom);
+                    amenityRepository.save(amenity);
                 }
             }
 

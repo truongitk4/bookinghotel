@@ -29,3 +29,8 @@ export const editRoom = async (id, options) => {
 export const updateRole = async (id, options) => {
     return await put(`users/update/${id}`,options);
 }
+
+export const getProfile = async () => {
+    const response = await get(`users/get-logged-in-profile-info`);
+    return response.user;
+}

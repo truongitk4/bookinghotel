@@ -28,6 +28,7 @@ public class RoomType {
     @UuidGenerator
     @Column(columnDefinition = "CHAR(36)", updatable = false, nullable = false)
     @JdbcTypeCode(SqlTypes.CHAR)
+    @EqualsAndHashCode.Include
     private UUID id;
 
     @Column(nullable = false)
@@ -47,6 +48,9 @@ public class RoomType {
 
     @Column(name = "quantity_room")
     private int quantityRoom;
+
+    @Column(nullable = false)
+    private String status = "AVAILABLE";
 
     @OneToMany(mappedBy = "roomType", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @BatchSize(size = 10)

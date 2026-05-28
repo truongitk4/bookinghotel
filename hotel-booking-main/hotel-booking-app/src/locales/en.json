@@ -1,0 +1,66 @@
+{
+  "translation": {
+    "header": {
+      "login": "Login",
+      "register": "Register",
+      "logout": "Logout",
+      "profile": "Profile"
+    },
+    "home": {
+      "title": "Find your next stay",
+      "subtitle": "Search deals on hotels, homes, and much more...",
+      "search_placeholder": "Where are you going?",
+      "search_button": "Search",
+      "suggestions": "Recommended for you"
+    },
+    "menu": {
+      "stay": "Stays",
+      "flight": "Flights",
+      "flight_hotel": "Flight + Hotel",
+      "car_rental": "Car rentals",
+      "activities": "Attractions",
+      "taxi": "Airport taxis"
+    },
+    "discover": {
+      "filter_by": "Filter by:",
+      "map_mode": "Map mode",
+      "found_start": "Found",
+      "found_end": "hotels",
+      "for_keyword": "for keyword",
+      "of": "of",
+      "page": "page",
+      "jump_to": "Jump to",
+      "confirm": "confirm",
+      "prev": "Previous",
+      "next": "Next",
+      "no_hotels": "No hotels found",
+      "try_changing": "Try changing your search keyword or filters"
+    },
+
+    "detail": {
+      "book_now": "Book Now",
+      "view_now": "View Details",
+      "room_type": "Accommodation Type",
+      "beds": "Number of Beds",
+      "guests": "Number of Guests",
+      "area": "Area",
+      "status": "Status",
+      "amenities": "Amenities",
+      "price": "Price",
+      "action": "Action",
+      "reviews": "Guest Reviews",
+      "address": "Address",
+      "check_availability": "Check Availability",
+      "select_date": "Please select a date"
+    },
+    "common": {
+      "loading": "Loading...",
+      "loading_map": "Loading map...",
+      "success": "Success",
+      "error": "Error",
+      "save": "Save",
+      "cancel": "Cancel",
+      "browser_no_video": "Your browser does not support the video tag."
+    }
+  }
+}

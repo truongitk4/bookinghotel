@@ -16,7 +16,7 @@ const ImageSlider = (props) => {
         navigation
         pagination={{ clickable: true }}
         autoplay={{ delay: 3000 }}
-        loop={true}
+        loop={images?.length > 1}
         className="swiper"
       >
         {images.map((img, idx) => (

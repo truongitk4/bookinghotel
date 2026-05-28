@@ -1,4 +1,4 @@
-import { get, post } from '../utils/request'
+import { get, post, postFormData } from '../utils/request'
 
 export const getHotels = async () =>{
     return await get(`hotels/all`);
@@ -12,7 +12,13 @@ export const getRating = async () =>{
     return await get(`hotels`);
 }
 
-export const createHotel = async (option) => {
-    return await post(`hotels/add`, option);
+export const createHotel = async (formData) => {
+    return await postFormData(`hotels/add`, formData);
 }
+
+export const updateHotel = async (id, formData) => {
+    return await postFormData(`hotels/update/${id}`, formData);
+}
+
+
 

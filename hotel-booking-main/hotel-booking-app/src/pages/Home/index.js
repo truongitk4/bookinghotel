@@ -11,6 +11,8 @@ import { Input } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import GridHotel from "../../components/GridHotel";
 import { getHotels } from "../../Service/HotelService";
+import { useTranslation } from "react-i18next";
+
 
 const { Content, Footer } = Layout;
 
@@ -78,29 +80,31 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const { t } = useTranslation();
+
   return (
     <Layout className="layout-welcome">
       <header className="layout-welcome__header">
         <div className="video-background">
           <video autoPlay loop muted playsInline>
             <source src={video_background} type="video/mp4" />
-            Trình duyệt của bạn không hỗ trợ video.
+            {t('common.browser_no_video')}
           </video>
           <div className="content">
             <div className="login-language">
               {token ? (
                 <Link onClick={handleLogout}>
-                  Đăng xuất <LeftOutlined /> /
+                  {t('header.logout')} <LeftOutlined /> /
                 </Link>
               ) : (
                 <Link to='/auth'>
-                  Đăng nhập <RightOutlined /> /
+                  {t('header.login')} <RightOutlined /> /
                 </Link>
               )}
               <LanguageSelector />
               <div className="profile">
                 {token ? (
-                  <Link to='/profile'>{capitalizeWords(localStorage.getItem("fullName"))}</Link>
+                  <Link to='/profile'>{capitalizeWords(localStorage.getItem("fullName") || "")}</Link>
                 ) : (
                   <></>
                 )}
@@ -110,11 +114,11 @@ export default function Home() {
               <Link to={"/"}>HotelBooking.com</Link>
             </div>
             <div className="menu"><TopMenu /></div>
-            <div className="title">Tìm chỗ nghỉ tiếp theo</div>
-            <div className="desciption">Tìm ưu đãi khách sạn, chỗ nghỉ dạng nhà và nhiều hơn nữa...</div>
+            <div className="title">{t('home.title')}</div>
+            <div className="desciption">{t('home.subtitle')}</div>
             <Button className="button-discover">
               <Link to={'/discover'}>
-                <span>Khám phá</span>
+                <span>{t('menu.stay')}</span>
                 <BsArrowRight />
               </Link>
             </Button>
@@ -126,7 +130,7 @@ export default function Home() {
             <div className="search-item">
               <SearchOutlined className="icon" />
               <Input
-                placeholder="Nhập tên khách sạn hoặc địa điểm"
+                placeholder={t('home.search_placeholder')}
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 className="input-field"
@@ -135,14 +139,15 @@ export default function Home() {
               />
             </div>
             <Button type="primary" className="search-button" onClick={handleSearch}>
-              Tìm
+              {t('home.search_button')}
             </Button>
           </div>
         </div>
       </header>
 
       <Content className="layout-welcome__conten">
-        <h1 className="title">Gợi ý các chỗ nghỉ cho bạn</h1>
+        <h1 className="title">{t('home.suggestions')}</h1>
+
         <GridHotel data={getCurrentPageData()} />
 
         {/* Pagination Component */}
@@ -181,9 +186,6 @@ export default function Home() {
         )}
       </Content>
 
-      <Footer className="layout-home__footer">
-        2025 copyright @Nhom5
-      </Footer>
     </Layout>
   );
 }

@@ -11,4 +11,6 @@ public interface IBookingService {
     Response getAllBookings();
 
     Response cancelBooking(UUID bookingId);
+
+    Response checkAvailability(UUID roomTypeId, String checkIn, String checkOut);
 }

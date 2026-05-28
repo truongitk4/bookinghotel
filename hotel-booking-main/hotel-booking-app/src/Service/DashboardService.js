@@ -1,16 +1,22 @@
-import { get } from "../utils/request";
+import { get, baseURL } from "../utils/request";
 
 export const getStats = async () =>{
-    return await get(`stats`);
+    return await get(`stats/all`);
 }
+
+export const getStatsByPeriod = async (period) =>{
+    return await get(`stats/${period}`);
+}
+
 
 export const getBookings = async () =>{
     return await get(`bookings/all`);
 }
 
 export const getRooms = async () =>{
-    return await get(`rooms`);
+    return await get(`rooms/all`);
 }
+
 
 
 export const getFeedback = async () =>{
@@ -24,4 +30,8 @@ export const getNotifications = async () =>{
 
 export const getAdditionalStats = async () =>{
     return await get(`additionalStats`);
+}
+
+export const downloadReportPdf = (period) => {
+    window.open(`${baseURL}stats/report/pdf?period=${period}`, '_blank');
 }

@@ -16,6 +16,7 @@ public class UserDTO {
     private String name;
     private String phoneNumber;
     private String role;
+    private String provider;
     private List<BookingDTO> bookings = new ArrayList<>();
 
 }

@@ -32,12 +32,21 @@ const DemoRadar = ({ data }) => {
       };
       
 
-      const hotels = await Promise.all(
-        bookings.map((b) => getHotelByID(b.hotelId))
+      const uniqueHotelIds = [...new Set(bookings.map(b => b.hotelId))];
+      const hotelResponses = await Promise.all(
+        uniqueHotelIds.map((id) => getHotelByID(id))
       );
+      
+      const hotelMap = {};
+      hotelResponses.forEach((response, index) => {
+        const hotel = response.hotelList[0];
+        if (hotel) {
+          hotelMap[uniqueHotelIds[index]] = hotel;
+        }
+      });
   
-      bookings.forEach((booking, index) => {
-        const hotel = hotels[index].hotelList[0];
+      bookings.forEach((booking) => {
+        const hotel = hotelMap[booking.hotelId];
         if (!hotel) return;
   
         const address = hotel.address || '';
@@ -49,6 +58,7 @@ const DemoRadar = ({ data }) => {
           bookingCountByProvince['Thành phố Hồ Chí Minh'] += 1;
         }
       });
+
   
       const totalBookings = bookings.length;
       const labels = ['Hà Nội', 'Đà Nẵng', 'TP HCM'];
@@ -75,9 +85,10 @@ const DemoRadar = ({ data }) => {
           {
             label: 'Tỷ lệ đặt phòng (%)',
             data: dataRadar,
-            backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            borderColor: 'rgb(75, 192, 192)',
-            borderWidth: 1,
+            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+            borderColor: '#3b82f6',
+            pointBackgroundColor: '#3b82f6',
+            borderWidth: 2,
           },
         ],
       });
@@ -92,19 +103,23 @@ const DemoRadar = ({ data }) => {
     plugins: {
       legend: {
         position: 'top',
+        labels: { color: '#0f172a', font: { weight: '600' } }
       },
       title: {
         display: true,
-        text: 'Tỷ lệ đặt phòng theo tỉnh',
+        text: 'TỶ LỆ ĐẶT PHÒNG THEO TỈNH',
+        color: '#0f172a',
+        font: { size: 14, weight: '800' }
       },
     },
     scales: {
       r: {
+        angleLines: { color: '#e2e8f0' },
+        grid: { color: '#e2e8f0' },
+        pointLabels: { color: '#334155', font: { size: 12, weight: '600' } },
+        ticks: { backdropColor: 'transparent', color: '#1e293b', font: { size: 10 } },
         beginAtZero: true,
         max: 100,
-        ticks: {
-          stepSize: 20,
-        },
       },
     },
   };

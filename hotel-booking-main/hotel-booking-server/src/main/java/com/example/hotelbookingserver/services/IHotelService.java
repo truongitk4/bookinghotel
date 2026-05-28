@@ -13,5 +13,8 @@ public interface IHotelService {
     Response getHotelById(UUID id);
 
     Response addHotel(HotelDTO requestDTO);
+    Response updateHotel(UUID id, HotelDTO requestDTO);
+    Response deleteHotel(UUID id);
+
 
 }

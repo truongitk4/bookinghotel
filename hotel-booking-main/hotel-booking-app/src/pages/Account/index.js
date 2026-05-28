@@ -15,7 +15,7 @@ export function Account() {
     };
 
     useEffect(() => {
-        if (role !== 'ADMIN') {
+        if ((role ? role.toUpperCase() : "") !== 'ADMIN') {
             alert("Bạn không có quyền truy cập");
             navigate('/admin'); 
         }
@@ -78,7 +78,7 @@ export function Account() {
                     value={record.role}
                     style={{ width: 120 }}
                     onChange={(value) => handleRoleChange(record.id, value)}
-                    disabled={record.role === 'ADMIN'}
+                    disabled={(record.role ? record.role.toUpperCase() : "") === 'ADMIN'}
                 >
                     <Select.Option value="manager">Manager</Select.Option>
                     <Select.Option value="customer">Customer</Select.Option>

@@ -9,10 +9,6 @@ import java.util.UUID;
 
 @Repository
 public interface HotelRepository extends JpaRepository<Hotel, UUID> {
-    @Query("SELECT DISTINCT h FROM Hotel h " +
-    "LEFT JOIN FETCH h.roomTypes rt " +
-    "LEFT JOIN FETCH rt.amenities a " + 
-    "LEFT JOIN FETCH h.images " +  
-    "LEFT JOIN FETCH h.reviews")   
+    @Query("SELECT DISTINCT h FROM Hotel h")
     List<Hotel> getListHotels();
 }

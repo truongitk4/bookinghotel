@@ -2,6 +2,7 @@ package com.example.hotelbookingserver.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -11,12 +12,14 @@ import org.hibernate.type.SqlTypes;
 
 @Entity
 @Data
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Table(name = "reviews")
 public class Reviews {
     @Id
     @GeneratedValue
     @Column(columnDefinition = "CHAR(36)", updatable = false, nullable = false)
     @JdbcTypeCode(SqlTypes.CHAR)
+    @EqualsAndHashCode.Include
     private UUID id;
 
     @Column(nullable = false)

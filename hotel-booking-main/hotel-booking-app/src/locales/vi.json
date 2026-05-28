@@ -1,0 +1,65 @@
+{
+  "translation": {
+    "header": {
+      "login": "Đăng nhập",
+      "register": "Đăng ký",
+      "logout": "Đăng xuất",
+      "profile": "Trang cá nhân"
+    },
+    "home": {
+      "title": "Tìm chỗ nghỉ tiếp theo",
+      "subtitle": "Tìm ưu đãi khách sạn, chỗ nghỉ dạng nhà và nhiều hơn nữa...",
+      "search_placeholder": "Bạn muốn đến đâu?",
+      "search_button": "Tìm kiếm",
+      "suggestions": "Gợi ý các chỗ nghỉ cho bạn"
+    },
+    "menu": {
+      "stay": "Lưu trú",
+      "flight": "Chuyến bay",
+      "flight_hotel": "Chuyến bay + Khách sạn",
+      "car_rental": "Thuê xe",
+      "activities": "Hoạt động",
+      "taxi": "Taxi sân bay"
+    },
+    "discover": {
+      "filter_by": "Chọn lọc theo:",
+      "map_mode": "Chế độ bản đồ",
+      "found_start": "Tìm thấy",
+      "found_end": "khách sạn",
+      "for_keyword": "cho từ khóa",
+      "of": "của",
+      "page": "trang",
+      "jump_to": "Đến trang",
+      "confirm": "xác nhận",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "no_hotels": "Không tìm thấy khách sạn phù hợp",
+      "try_changing": "Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc"
+    },
+
+    "detail": {
+      "book_now": "Đặt ngay",
+      "view_now": "Xem ngay",
+      "room_type": "Loại chỗ nghỉ",
+      "beds": "Số lượng giường",
+      "guests": "Số lượng khách",
+      "area": "Diện tích",
+      "status": "Trạng thái",
+      "amenities": "Tiện nghi",
+      "price": "Giá",
+      "action": "Hành động",
+      "reviews": "Đánh giá của khách",
+      "address": "Địa chỉ",
+      "check_availability": "Kiểm tra phòng trống",
+      "select_date": "Vui lòng chọn ngày"
+    },
+    "common": {
+      "loading": "Đang tải...",
+      "loading_map": "Đang tải bản đồ...",
+      "success": "Thành công",
+      "error": "Lỗi",
+      "save": "Lưu",
+      "cancel": "Hủy"
+    }
+  }
+}

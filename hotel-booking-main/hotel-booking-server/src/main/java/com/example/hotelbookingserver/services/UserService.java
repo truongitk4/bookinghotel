@@ -77,6 +77,10 @@ public class UserService implements IUserService {
             response.setFullName(user.getName());
             response.setEmail(user.getEmail());
             response.setPhone(user.getPhone());
+            
+            UserDTO userDTO = Utils.mapUserEntityToUserDTO(user);
+            response.setUser(userDTO);
+
 
         } catch (OurException e) {
             response.setStatusCode(404);
@@ -90,6 +94,8 @@ public class UserService implements IUserService {
         return response;
     }
 
+    @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public Response getAllUsers() {
         Response response = new Response();
         try {
@@ -188,8 +194,12 @@ public class UserService implements IUserService {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new OurException("User Not Found"));
 
-            user.setRole(dto.getRole()); 
-            User updatedUser = userRepository.save(user); 
+            if (dto.getName() != null) user.setName(dto.getName());
+            if (dto.getEmail() != null) user.setEmail(dto.getEmail());
+            if (dto.getPhoneNumber() != null) user.setPhone(dto.getPhoneNumber());
+            if (dto.getRole() != null) user.setRole(dto.getRole());
+
+            userRepository.save(user);
 
             response.setStatusCode(200);
             response.setMessage("User role updated successfully");

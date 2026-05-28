@@ -1,11 +1,17 @@
 import { Table, Tag, Typography } from "antd";
 import DeleteRoom from "./DeleteRoom";
+import EditHotel from "./EditHotel";
 import EditRoom from "./EditRoom";
+
 
 const { Title } = Typography;
 
 function TableRoom(props) {
     const { record, reLoad } = props;
+
+    const findHotel = (hotelId) => {
+        return record.find(h => h.id === hotelId);
+    }
 
     // Tổng hợp tất cả phòng từ các khách sạn, hỗ trợ nhiều roomTypes
     const dataSource = Array.isArray(record)
@@ -17,6 +23,7 @@ function TableRoom(props) {
                           ...room,
                           hotelName: hotel.name || "Khách sạn không xác định",
                           hotelId: hotel.id || "N/A",
+                          fullHotel: hotel, // Pass full hotel for editing
                       })),
                   ];
               }
@@ -27,6 +34,7 @@ function TableRoom(props) {
               ...room,
               hotelName: record.name || "Khách sạn không xác định",
               hotelId: record.id || "N/A",
+              fullHotel: record,
           }))
         : [];
 
@@ -35,8 +43,14 @@ function TableRoom(props) {
             title: 'Khách sạn',
             dataIndex: 'hotelName',
             key: 'hotelName',
-            render: (text) => text || "Chưa xác định",
+            render: (text, room) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'space-between' }}>
+                    <span>{text || "Chưa xác định"}</span>
+                    {room.fullHotel && <EditHotel hotel={room.fullHotel} reLoad={reLoad} />}
+                </div>
+            ),
         },
+
         {
             title: 'Tên phòng',
             dataIndex: 'name',

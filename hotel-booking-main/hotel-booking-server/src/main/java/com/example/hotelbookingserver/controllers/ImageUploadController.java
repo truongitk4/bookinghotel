@@ -1,23 +1,26 @@
 package com.example.hotelbookingserver.controllers;
 
-import java.util.List;
-import java.util.UUID;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.UUID;
 
 import com.example.hotelbookingserver.dtos.Response;
 import com.example.hotelbookingserver.entities.Hotel;
 import com.example.hotelbookingserver.entities.Image;
 import com.example.hotelbookingserver.repositories.HotelRepository;
-import com.example.hotelbookingserver.services.CloudinaryService;
+import com.example.hotelbookingserver.services.IStorageService;
+import com.example.hotelbookingserver.services.IImageService;
 
 @RestController
 @RequestMapping("/images")
@@ -25,7 +28,10 @@ import com.example.hotelbookingserver.services.CloudinaryService;
 public class ImageUploadController {
 
     @Autowired
-    private CloudinaryService cloudinaryService;
+    private IStorageService storageService;
+
+    @Autowired
+    private IImageService imageService;
 
     @Autowired 
     private HotelRepository hotelRepository;
@@ -34,7 +40,7 @@ public class ImageUploadController {
 
     @PostMapping("/upload")
     public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file) {
-        String url = cloudinaryService.uploadToCloudinary(file);
+        String url = storageService.uploadFile(file);
         return ResponseEntity.ok(url);
     }
 
@@ -42,7 +48,7 @@ public class ImageUploadController {
 
     @PostMapping("/upload-multiple")
     public ResponseEntity<List<String>> uploadImages(@RequestParam("files") List<MultipartFile> files) {
-        List<String> urls = cloudinaryService.uploadMultipleFiles(files);
+        List<String> urls = storageService.uploadMultipleFiles(files);
         return ResponseEntity.ok(urls);
     }
 
@@ -54,12 +60,39 @@ public class ImageUploadController {
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new RuntimeException("Hotel not found"));
 
-        List<Image> images = cloudinaryService.uploadHotelImages(files, hotel);
+        List<Image> images = imageService.uploadHotelImages(files, hotel);
 
         Response response = new Response();
         response.setStatusCode(201);
         response.setMessage("Uploaded " + images.size() + " images successfully");
 
         return ResponseEntity.ok(response);
+    }
+
+    @Value("${file.upload-dir:uploads}")
+    private String uploadDir;
+
+    // Endpoint lấy ảnh trực tiếp
+    @GetMapping("/{filename:.+}")
+    public ResponseEntity<Resource> getImage(@PathVariable String filename) {
+        try {
+            Path filePath = Paths.get(uploadDir).resolve(filename).normalize();
+            Resource resource = new UrlResource(filePath.toUri());
+
+            if (resource.exists()) {
+                String contentType = "image/jpeg"; // Mặc định
+                if (filename.toLowerCase().endsWith(".png")) contentType = "image/png";
+                else if (filename.toLowerCase().endsWith(".gif")) contentType = "image/gif";
+
+                return ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(contentType))
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
+                        .body(resource);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

@@ -9,6 +9,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import "./Profile.scss";
 import { getUserById } from "../../Service/UserServices";
+import { cancelBooking } from "../../Service/BookRoomService";
+import { Modal, message } from "antd";
 
 const { Title, Text } = Typography;
 
@@ -49,6 +51,75 @@ export default function Profile() {
         fetchUser();
     }, []);
 
+    const handleCancel = (bookingId) => {
+        Modal.confirm({
+            title: "Xác nhận hủy phòng",
+            content: "Bạn có chắc chắn muốn hủy đơn đặt phòng này không? Hành động này không thể hoàn tác.",
+            okText: "Hủy phòng",
+            okType: "danger",
+            cancelText: "Quay lại",
+            onOk: async () => {
+                try {
+                    const res = await cancelBooking(bookingId);
+                    if (res.statusCode === 200) {
+                        message.success("Hủy phòng thành công!");
+                        // Refresh user data
+                        const userId = localStorage.getItem("userId")?.trim();
+                        const updateRes = await getUserById(userId);
+                        const enrichedBookings = (updateRes.user.bookings || []).map((b) => ({
+                            ...b,
+                            key: b.id,
+                        }));
+                        setUser({
+                            ...updateRes.user,
+                            bookings: enrichedBookings,
+                        });
+                    } else {
+                        message.error(res.message || "Không thể hủy phòng.");
+                    }
+                } catch (error) {
+                    message.error("Lỗi khi hủy phòng.");
+                }
+            },
+        });
+    };
+
+    const handleConfirmPayment = (bookingId) => {
+        Modal.confirm({
+            title: "Xác nhận thanh toán",
+            content: "Bạn có chắc chắn muốn xác nhận thanh toán trực tiếp cho đơn đặt phòng này?",
+            okText: "Xác nhận",
+            cancelText: "Quay lại",
+            onOk: async () => {
+                try {
+                    const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:8089';
+                    const res = await fetch(`${apiUrl}/bookings/payment/confirm/${bookingId}`, {
+                        method: 'PUT'
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.statusCode === 200) {
+                        message.success("Xác nhận thanh toán thành công!");
+                        // Refresh user data
+                        const userId = localStorage.getItem("userId")?.trim();
+                        const updateRes = await getUserById(userId);
+                        const enrichedBookings = (updateRes.user.bookings || []).map((b) => ({
+                            ...b,
+                            key: b.id,
+                        }));
+                        setUser({
+                            ...updateRes.user,
+                            bookings: enrichedBookings,
+                        });
+                    } else {
+                        message.error(data.message || "Không thể xác nhận thanh toán.");
+                    }
+                } catch (error) {
+                    message.error("Lỗi khi xác nhận thanh toán.");
+                }
+            }
+        });
+    };
+
     const columns = [
         {
             title: "Loại phòng",
@@ -60,11 +131,19 @@ export default function Profile() {
             title: "Ngày nhận phòng",
             dataIndex: "checkInDate",
             key: "checkInDate",
+            render: (date) => date ? new Date(date).toLocaleDateString('vi-VN') : "Chưa xác định",
         },
         {
             title: "Ngày trả phòng",
             dataIndex: "checkOutDate",
             key: "checkOutDate",
+            render: (date) => date ? new Date(date).toLocaleDateString('vi-VN') : "Chưa xác định",
+        },
+        {
+            title: "Tổng tiền",
+            dataIndex: "totalPrice",
+            key: "totalPrice",
+            render: (price) => price != null ? `${Number(price).toLocaleString('vi-VN')} VND` : "N/A",
         },
         {
             title: "Trạng thái",
@@ -74,11 +153,43 @@ export default function Profile() {
                 let color = "default";
                 const lower = status?.toLowerCase();
 
-                if (lower === "confirmed") color = "green";
+                if (lower === "confirmed" || lower === "paid") color = "green";
                 else if (lower === "pending") color = "orange";
-                else if (lower === "canceled" || lower === "cancelled") color = "red"; // Xử lý cả "cancelled"
+                else if (lower === "canceled" || lower === "cancelled") color = "red"; 
 
-                return <Tag color={color}>{status}</Tag>;
+                return <Tag color={color}>{status || "N/A"}</Tag>;
+            },
+        },
+        {
+            title: "Hành động",
+            key: "action",
+            render: (_, record) => {
+                const isPending = record.status?.toLowerCase() === "pending";
+                const isCancellable = record.status?.toLowerCase() === "pending" || record.status?.toLowerCase() === "confirmed" || record.status?.toLowerCase() === "paid";
+                return (
+                    <Space size="middle">
+                        {isPending && (
+                            <Button 
+                                type="primary" 
+                                size="small"
+                                style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
+                                onClick={() => handleConfirmPayment(record.id)}
+                            >
+                                Thanh toán
+                            </Button>
+                        )}
+                        {isCancellable && (
+                            <Button 
+                                type="link" 
+                                danger 
+                                onClick={() => handleCancel(record.id)}
+                                style={{ padding: 0 }}
+                            >
+                                Hủy phòng
+                            </Button>
+                        )}
+                    </Space>
+                );
             },
         },
     ];
